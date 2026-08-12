@@ -5,117 +5,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ECP Messenger - Professional</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f8fafc; /* Latar belakang sangat terang / putih keabuan */
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(238, 242, 255, 1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(241, 245, 249, 1) 0px, transparent 50%);
+            background-color: #f8fafc;
             height: 100vh;
             overflow: hidden;
-            color: #1e293b;
+            color: #0f172a;
         }
 
-        /* Glassmorphism Utilities - More elegant with subtle borders */
+        /* Ambient Blob Animations */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 10s infinite alternate; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        /* Premium Glassmorphism */
         .glass {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 40px -10px rgba(79, 70, 229, 0.1);
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255,255,255,0.8);
         }
 
         .glass-sidebar {
-            background: rgba(255, 255, 255, 0.8);
-            border-right: 1px solid rgba(226, 232, 240, 0.6);
+            background: rgba(255, 255, 255, 0.4);
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
         }
 
         .glass-dark-nav {
-            background: #0f172a; /* Slate 900 */
-            border-right: 1px solid #1e293b;
-            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+            background: rgba(15, 23, 42, 0.75); /* Slate 900 */
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.15);
         }
 
         .glass-input {
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid #e2e8f0;
-            color: #1e293b;
-            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            color: #0f172a;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
         }
         
         .glass-input:focus {
-            background: #ffffff;
-            border-color: #6366f1; /* Indigo 500 */
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #8b5cf6; /* Violet 500 */
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15), inset 0 2px 4px rgba(0,0,0,0.02);
             outline: none;
         }
 
-        /* Message Bubbles - Aesthetic Accent */
+        /* Message Bubbles */
         .glass-message-mine {
-            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); /* Indigo gradient */
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
             color: white;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.2);
+            box-shadow: 0 8px 20px -5px rgba(99, 102, 241, 0.3);
             border-bottom-right-radius: 4px !important;
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
         .glass-message-other {
-            background: #ffffff;
-            color: #1e293b;
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.04);
             border-bottom-left-radius: 4px !important;
         }
         
         .message-ping {
-            background: #fef08a; /* Yellow for ping */
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
             color: #854d0e;
-            border: 1px solid #fde047;
-            animation: pulse-light 2s infinite;
+            border: 1px solid #facc15;
+            animation: pulse-ping 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
         }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
-
-        /* Status Indicators */
-        .status-dot {
-            width: 10px; height: 10px; border-radius: 50%;
-            border: 2px solid white;
-        }
-        .status-online { background-color: #10b981; }
-        .status-offline { background-color: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
 
         /* Lock Blur Effect */
         .blur-content {
-            filter: blur(12px) grayscale(20%);
-            opacity: 0.4;
+            filter: blur(16px) grayscale(30%);
+            opacity: 0.3;
             pointer-events: none;
             user-select: none;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* Animations */
         .hide { display: none !important; }
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        .slide-up { animation: slideUp 0.3s ease-out forwards; }
-        .zoom-in { animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .zoom-in { animation: zoomIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes zoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-        @keyframes pulse-light { 0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(253, 224, 71, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse-ping { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); } }
     </style>
 </head>
-<body class="flex items-center justify-center p-0 md:p-4 lg:p-6">
+<body class="flex items-center justify-center p-0 m-0 w-full h-screen bg-slate-50 relative overflow-hidden">
 
-    <div id="app-container" class="w-full h-full max-w-[1400px] glass rounded-none md:rounded-3xl flex overflow-hidden relative transition-all duration-500 shadow-2xl">
+    <!-- Ambient Background Blobs -->
+    <div class="fixed inset-0 z-[0] overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-indigo-300/40 blur-[100px] mix-blend-multiply animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-purple-300/40 blur-[100px] mix-blend-multiply animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[10%] w-[60vw] h-[60vw] rounded-full bg-blue-200/40 blur-[100px] mix-blend-multiply animate-blob animation-delay-4000"></div>
+        <div class="absolute inset-0 bg-white/30 backdrop-blur-[2px]"></div>
+    </div>
+
+    <div id="app-container" class="w-full h-full flex overflow-hidden relative z-10 transition-all duration-500 glass border-none rounded-none">
         <!-- Content Injected via JS -->
     </div>
 
@@ -128,7 +141,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, doc, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // Firebase Configuration (From User Request)
         const firebaseConfig = {
@@ -142,7 +156,12 @@
         };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const storage = getStorage(app); // Inisialisasi Firebase Storage
+        
+        // Memaksa Long-Polling untuk menghindari error timeout WebSocket di sandbox/iframe
+        const db = initializeFirestore(app, {
+            experimentalForceLongPolling: true
+        });
         
         // App ID for structuring database safely
         const APP_ID = 'ecp-connect-app';
@@ -181,7 +200,8 @@
             Zap: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
             Image: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`,
             Video: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>`,
-            File: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>`
+            File: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>`,
+            UserPlus: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>`
         };
 
         const appContainer = document.getElementById('app-container');
@@ -191,6 +211,15 @@
         async function init() {
             renderLoading();
             setupActivityListeners();
+            
+            // Fallback timeout: Jika Firestore gagal merespon dalam 12 detik, hentikan loading
+            setTimeout(() => {
+                if (state.loading) {
+                    state.loading = false;
+                    showToast("Gagal memuat database. Pastikan Cloud Firestore sudah di-Create di Firebase Console.", "error");
+                    renderApp(); // Force render tampilan Auth
+                }
+            }, 12000);
             
             // Request Notification Permission
             if (Notification.permission !== "granted" && Notification.permission !== "denied") {
@@ -309,12 +338,37 @@
             
             if (isForMe && msg.type === 'ping') {
                 showToast(`Ping! dari ${msg.senderName}`, "info");
-                if (Notification.permission === "granted") {
-                    new Notification(`ECP Messenger`, {
-                        body: `PING! ${msg.senderName} memanggil Anda.`,
-                        icon: 'https://placehold.co/100x100/4f46e5/ffffff?text=ECP'
-                    });
-                }
+                
+                // Bunyikan Suara PING sebagai fallback Notifikasi Desktop
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    osc.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.2);
+                } catch(e) {}
+
+                // Tampilkan Notifikasi Desktop (Bisa tampil di Windows/Mac/Android)
+                try {
+                    if (Notification.permission === "granted") {
+                        new Notification(`ECP Messenger`, {
+                            body: `PING! ${msg.senderName} memanggil Anda.`,
+                            icon: 'https://placehold.co/100x100/4f46e5/ffffff?text=ECP'
+                        });
+                    }
+                } catch (err) {}
+            }
+
+            // Tandai sudah dibaca jika chat sedang dibuka
+            if (msg.chatId === state.activeChatId) {
+                markChatAsRead(msg.chatId);
             }
         }
 
@@ -336,7 +390,7 @@
                             type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' :
                             'bg-indigo-50 border-indigo-200 text-indigo-700';
             
-            toast.className = `${bgClass} px-5 py-3.5 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] flex items-center gap-3 fade-in border border-l-4 font-medium text-sm z-[100]`;
+            toast.className = `${bgClass} px-6 py-4 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] flex items-center gap-3 fade-in border border-l-4 font-bold text-sm z-[100] bg-opacity-90 backdrop-blur-md`;
             toast.innerHTML = `<span class="flex-1">${msg}</span>`;
             toastContainer.appendChild(toast);
             
@@ -383,27 +437,27 @@
 
             appContainer.innerHTML = `
                 <!-- Vertical Session Sidebar -->
-                <div class="w-[72px] glass-dark-nav flex flex-col items-center py-6 space-y-5 z-20 flex-shrink-0">
-                    <div class="text-white font-bold text-lg mb-2 tracking-widest bg-gradient-to-br from-indigo-400 to-purple-400 bg-clip-text text-transparent">ECP</div>
-                    <div id="session-list" class="flex flex-col space-y-4 w-full items-center"></div>
-                    <div class="w-8 h-px bg-slate-800 my-2"></div>
-                    <button id="add-session-btn" class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 shadow-sm flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all tooltip relative group" title="Tambah / Login Akun">
+                <div class="w-[80px] glass-dark-nav flex flex-col items-center py-8 space-y-6 z-20 flex-shrink-0 relative">
+                    <div class="text-white font-black text-xl mb-4 tracking-widest bg-gradient-to-br from-indigo-300 to-purple-300 bg-clip-text text-transparent drop-shadow-sm">ECP</div>
+                    <div id="session-list" class="flex flex-col space-y-5 w-full items-center"></div>
+                    <div class="w-10 h-px bg-slate-700/50 my-2"></div>
+                    <button id="add-session-btn" class="w-12 h-12 rounded-[1.25rem] bg-slate-800/80 border border-slate-700 shadow-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all duration-300 hover:scale-105 tooltip relative group" title="Tambah / Login Akun">
                         ${Icons.Plus}
                     </button>
                 </div>
 
-                <div class="flex-1 flex relative bg-white/40">
+                <div class="flex-1 flex relative bg-white/20">
                     <!-- Contacts Panel -->
-                    <div class="w-full md:w-80 lg:w-[350px] glass-sidebar flex flex-col z-10 flex-shrink-0 transition-all ${state.activeChatId ? 'hidden md:flex' : 'flex'}">
+                    <div class="w-full md:w-80 lg:w-[380px] glass-sidebar flex flex-col z-10 flex-shrink-0 transition-all ${state.activeChatId ? 'hidden md:flex' : 'flex'}">
                         ${renderContactsHeader(user)}
                         <div class="flex-1 overflow-hidden flex flex-col ${blurClass}">
                             ${renderSearchArea()}
-                            <div id="chat-list" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+                            <div id="chat-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
                         </div>
                     </div>
 
                     <!-- Chat Area -->
-                    <div class="flex-1 flex flex-col relative ${!state.activeChatId ? 'hidden md:flex' : 'flex'}">
+                    <div class="flex-1 flex flex-col relative ${!state.activeChatId ? 'hidden md:flex' : 'flex'} bg-white/10">
                         <div class="flex-1 flex flex-col h-full ${blurClass}">
                             ${state.activeChatId ? renderActiveChat(user) : renderEmptyChatState()}
                         </div>
@@ -442,46 +496,42 @@
         function renderAuth() {
             const isCancelable = state.sessions.length > 0;
             appContainer.innerHTML = `
-                <div class="flex w-full h-full items-center justify-center p-4">
-                    <div class="w-full max-w-sm glass rounded-3xl overflow-hidden shadow-2xl relative zoom-in p-10 text-center">
-                        ${isCancelable ? `<button id="auth-cancel-btn" class="absolute top-5 left-5 text-slate-400 hover:text-indigo-600 transition-colors">${Icons.ChevronLeft}</button>` : ''}
+                <div class="flex w-full h-full items-center justify-center p-4 relative z-10">
+                    <div class="w-full max-w-md glass rounded-[2.5rem] overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] relative zoom-in p-10 text-center border border-white/60">
+                        ${isCancelable ? `<button id="auth-cancel-btn" class="absolute top-6 left-6 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 p-2 rounded-xl transition-all">${Icons.ChevronLeft}</button>` : ''}
                         
-                        <div class="mb-8">
-                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/30">
-                                <span class="text-white font-bold text-2xl tracking-wider">ECP</span>
+                        <div class="mb-10">
+                            <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-[1.5rem] mx-auto flex items-center justify-center mb-6 shadow-xl shadow-indigo-500/30 transform rotate-3 hover:rotate-0 transition-all duration-300">
+                                <span class="text-white font-black text-3xl tracking-widest">ECP</span>
                             </div>
-                            <h2 class="text-xl font-bold text-slate-800 tracking-tight">
+                            <h2 class="text-2xl font-bold text-slate-800 tracking-tight">
                                 ${state.authIsLogin ? 'Selamat Datang Kembali' : 'Bergabung dengan ECP'}
                             </h2>
-                            <p class="text-sm text-slate-500 mt-2">
+                            <p class="text-sm text-slate-500 mt-2.5 font-medium">
                                 ${state.authIsLogin ? 'Masukkan ID Unik 6 Digit Anda' : 'Buat identitas profesional Anda'}
                             </p>
                         </div>
 
-                        <form id="auth-form" class="space-y-4 text-left">
+                        <form id="auth-form" class="space-y-5 text-left">
                             ${state.authIsLogin ? `
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">ID Pengguna (6 Digit)</label>
-                                    <input type="text" id="auth-id" class="w-full px-4 py-3.5 rounded-xl glass-input uppercase placeholder:normal-case font-mono font-medium text-lg tracking-widest text-center" placeholder="A1B2C3" maxlength="6">
+                                    <label class="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-widest">ID Pengguna</label>
+                                    <input type="text" id="auth-id" class="w-full px-5 py-4 rounded-2xl glass-input uppercase placeholder:normal-case font-mono font-bold text-xl tracking-[0.2em] text-center" placeholder="A1B2C3" maxlength="6">
                                 </div>
                             ` : `
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">Nama Lengkap</label>
-                                    <input type="text" id="auth-name" class="w-full px-4 py-3 rounded-xl glass-input font-medium" placeholder="Nama Anda">
+                                    <label class="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-widest">Nama Lengkap</label>
+                                    <input type="text" id="auth-name" class="w-full px-5 py-4 rounded-2xl glass-input font-semibold text-lg" placeholder="Nama Anda">
                                 </div>
                             `}
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">Kata Sandi</label>
-                                <input type="password" id="auth-pass" class="w-full px-4 py-3 rounded-xl glass-input font-medium" placeholder="••••••••">
-                            </div>
-                            <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3.5 rounded-xl hover:bg-indigo-700 transition-all mt-6 shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50">
-                                ${state.authIsLogin ? 'Masuk' : 'Daftar Sekarang'}
+                            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-lg py-4 rounded-2xl hover:from-indigo-700 hover:to-violet-700 transition-all mt-8 shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-1">
+                                ${state.authIsLogin ? 'Masuk Sekarang' : 'Daftar Sekarang'}
                             </button>
                         </form>
 
-                        <div class="mt-8 pt-6 border-t border-slate-200/50 text-sm">
-                            <button id="auth-toggle-btn" class="text-indigo-600 hover:text-indigo-800 font-semibold transition-colors">
-                                ${state.authIsLogin ? 'Belum punya akun? Buat Baru' : 'Sudah punya akun? Masuk'}
+                        <div class="mt-10 pt-6 border-t border-slate-200/50 text-sm">
+                            <button id="auth-toggle-btn" class="text-slate-500 hover:text-indigo-600 font-semibold transition-colors flex items-center justify-center w-full gap-2">
+                                ${state.authIsLogin ? 'Belum punya akun? <span class="text-indigo-600">Buat Baru</span>' : 'Sudah punya akun? <span class="text-indigo-600">Masuk</span>'}
                             </button>
                         </div>
                     </div>
@@ -495,19 +545,18 @@
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
-            const passEl = document.getElementById('auth-pass');
-            const pass = passEl.value;
 
             if (state.authIsLogin) {
                 const idEl = document.getElementById('auth-id');
                 const id = idEl.value.trim().toUpperCase();
                 
-                if(!id || !pass) return showToast("ID dan Password wajib diisi", "error");
+                if(!id) return showToast("ID wajib diisi", "error");
 
                 const user = state.users.find(u => u.id === id);
                 if (!user) return showToast("ID tidak ditemukan.", "error");
-                if (user.password !== pass) return showToast("Password salah.", "error");
                 if (state.sessions.find(s => s.id === id)) return showToast("Akun sudah aktif.", "error");
+                
+                try { if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission(); } catch(err){}
                 
                 await saveSessionToProfile(id);
                 loginUserLocally(user);
@@ -516,13 +565,16 @@
                 const nameEl = document.getElementById('auth-name');
                 const name = nameEl.value.trim();
                 
-                if(!name || !pass) return showToast("Nama dan Password wajib diisi", "error");
+                if(!name) return showToast("Nama wajib diisi", "error");
+                
+                const nameExists = state.users.some(u => u.name.toLowerCase() === name.toLowerCase());
+                if(nameExists) return showToast("Nama ini sudah digunakan. Silakan gunakan nama lain.", "error");
 
                 const newId = generateUniqueId();
                 const newUser = {
                     id: newId,
                     name: name,
-                    password: pass,
+                    lockPassword: "",
                     avatar: `https://placehold.co/150x150/4f46e5/ffffff?text=${name.charAt(0).toUpperCase()}`,
                     createdAt: Date.now(),
                     lastActive: Date.now()
@@ -531,8 +583,11 @@
                 try {
                     await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'users'), newUser);
                     await saveSessionToProfile(newId);
+                    
+                    try { if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission(); } catch(err){}
+                    
                     loginUserLocally(newUser);
-                    renderProfileCardModal(newUser, true); // Show ID card initially
+                    renderProfileCardModal(newUser, true);
                 } catch (err) {
                     showToast("Gagal mendaftar.", "error");
                 }
@@ -561,25 +616,25 @@
 
         function renderContactsHeader(user) {
             return `
-                <div class="px-5 py-4 border-b border-slate-200/50 flex items-center justify-between bg-white/50 backdrop-blur-md sticky top-0 z-10">
-                    <button id="btn-show-profile" class="flex items-center space-x-3 text-left hover:bg-slate-100/50 p-1.5 rounded-2xl transition-colors -ml-1.5" title="Lihat Kartu Profil">
+                <div class="px-6 py-5 border-b border-white/40 flex items-center justify-between bg-white/40 backdrop-blur-xl sticky top-0 z-10">
+                    <button id="btn-show-profile" class="flex items-center space-x-3.5 text-left hover:bg-white/50 p-2 rounded-[1.25rem] transition-all duration-300 -ml-2 group" title="Lihat Kartu Profil">
                         <div class="relative">
-                            <img src="${user.avatar}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-100" alt="Avatar">
-                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"></div>
+                            <img src="${user.avatar}" class="w-12 h-12 rounded-[1rem] object-cover shadow-md border-2 border-white group-hover:scale-105 transition-transform" alt="Avatar">
+                            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-[3px] border-white shadow-sm"></div>
                         </div>
                         <div>
-                            <h2 class="font-bold text-slate-800 leading-tight">${user.name}</h2>
-                            <p class="text-[10px] font-semibold text-indigo-600 font-mono mt-0.5 tracking-wide">ID: ${user.id}</p>
+                            <h2 class="font-extrabold text-slate-800 leading-tight text-lg group-hover:text-indigo-600 transition-colors">${user.name}</h2>
+                            <p class="text-xs font-bold text-violet-600 font-mono mt-0.5 tracking-wider bg-violet-50 px-2 py-0.5 rounded-md inline-block">ID: ${user.id}</p>
                         </div>
                     </button>
-                    <div class="flex space-x-1.5">
-                        <button id="btn-lock" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors" title="Kunci Profil">
+                    <div class="flex space-x-2">
+                        <button id="btn-lock" class="p-2.5 text-slate-400 hover:text-slate-800 hover:bg-white/60 rounded-xl transition-all shadow-sm" title="Kunci Profil">
                             ${Icons.Lock}
                         </button>
-                        <button id="btn-settings" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors" title="Pengaturan">
+                        <button id="btn-settings" class="p-2.5 text-slate-400 hover:text-slate-800 hover:bg-white/60 rounded-xl transition-all shadow-sm" title="Pengaturan">
                             ${Icons.Settings}
                         </button>
-                        <button id="btn-new-group" class="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors hidden md:block" title="Grup Baru">
+                        <button id="btn-new-group" class="p-2.5 text-indigo-500 hover:text-white hover:bg-indigo-500 rounded-xl transition-all shadow-sm shadow-indigo-200 hidden md:block" title="Grup Baru">
                             ${Icons.Users}
                         </button>
                     </div>
@@ -589,25 +644,29 @@
 
         function renderSearchArea() {
             return `
-                <div class="px-4 py-3 bg-white/30 backdrop-blur-md">
-                    <form id="search-form" class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+                <div class="px-5 py-4 bg-white/20 backdrop-blur-md border-b border-white/30 z-10 relative">
+                    <form id="search-form" class="relative group" onsubmit="event.preventDefault()">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-violet-500 transition-colors">
                             ${Icons.Search}
                         </div>
-                        <input type="text" id="search-input" class="w-full pl-11 pr-4 py-3 rounded-xl glass-input text-sm placeholder-slate-400 uppercase placeholder:normal-case font-medium shadow-sm" placeholder="Cari ID unik untuk Chat...">
+                        <input type="text" id="search-input" class="w-full pl-12 pr-4 py-3.5 rounded-2xl glass-input text-sm placeholder-slate-400 font-semibold shadow-inner" placeholder="Cari Nama / ID Akun atau Grup..." autocomplete="off">
                     </form>
+                    
+                    <!-- Search Suggestions Dropdown -->
+                    <div id="search-suggestions" class="absolute left-5 right-5 top-[70px] bg-white/95 backdrop-blur-xl border border-white shadow-2xl rounded-2xl overflow-hidden z-50 hide max-h-[300px] overflow-y-auto"></div>
                 </div>
             `;
         }
 
         function renderEmptyChatState() {
             return `
-                <div class="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 text-center fade-in bg-gradient-to-br from-white/40 to-indigo-50/20">
-                    <div class="w-24 h-24 mb-6 bg-indigo-100 text-indigo-500 rounded-full flex items-center justify-center shadow-inner">
-                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <div class="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 text-center fade-in">
+                    <div class="w-32 h-32 mb-8 bg-white/50 backdrop-blur-md text-indigo-400 rounded-full flex items-center justify-center shadow-[0_8px_30px_rgba(99,102,241,0.1)] border border-white/60 relative">
+                        <div class="absolute inset-0 border-2 border-indigo-200 rounded-full animate-ping opacity-20"></div>
+                        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-700 mb-2">ECP Messenger</h2>
-                    <p class="text-sm max-w-sm text-slate-500 leading-relaxed">Pilih percakapan dari daftar atau cari ID 6 digit untuk memulai obrolan baru.</p>
+                    <h2 class="text-3xl font-extrabold text-slate-800 mb-3 tracking-tight">ECP Messenger</h2>
+                    <p class="text-base max-w-sm text-slate-500 leading-relaxed font-medium">Pilih percakapan dari daftar atau cari ID 6 digit untuk memulai obrolan baru.</p>
                 </div>
             `;
         }
@@ -639,59 +698,66 @@
 
             return `
                 <!-- Chat Header -->
-                <div class="px-5 py-3.5 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 flex items-center shadow-sm z-10 flex-shrink-0 sticky top-0">
-                    <button id="btn-back-chat" class="md:hidden mr-3 p-2 bg-slate-100 rounded-xl text-slate-600 hover:bg-slate-200">
+                <div class="px-6 py-4 bg-white/50 backdrop-blur-xl border-b border-white/40 flex items-center shadow-sm z-10 flex-shrink-0 sticky top-0">
+                    <button id="btn-back-chat" class="md:hidden mr-4 p-2.5 bg-white/60 rounded-xl text-slate-600 hover:bg-white shadow-sm border border-white">
                         ${Icons.ChevronLeft}
                     </button>
-                    <div class="relative mr-3.5">
-                        <img src="${chatTarget.avatar}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-100" alt="">
-                        ${!isGroup ? `<div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${targetStatus.isOnline ? 'bg-emerald-500' : 'bg-slate-300'}"></div>` : ''}
+                    <div class="relative mr-4">
+                        <img src="${chatTarget.avatar}" class="w-12 h-12 rounded-[1rem] object-cover shadow-sm border-2 border-white" alt="">
+                        ${!isGroup ? `<div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-[3px] border-white ${targetStatus.isOnline ? 'bg-emerald-500' : 'bg-slate-300'} shadow-sm"></div>` : ''}
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h3 class="font-bold text-slate-800 leading-tight truncate">${chatTarget.name}</h3>
-                        <p class="text-[11px] text-slate-500 font-medium truncate">${isGroup ? 'Grup ID' : 'ID'}: ${chatTarget.id} • ${targetStatus.text}</p>
+                        <h3 class="font-extrabold text-slate-800 leading-tight text-lg truncate">${chatTarget.name}</h3>
+                        <p class="text-xs text-slate-500 font-semibold truncate mt-0.5">${isGroup ? 'Grup ID' : 'ID'}: ${chatTarget.id} <span class="mx-1">•</span> <span class="${targetStatus.isOnline ? 'text-emerald-600' : ''}">${targetStatus.text}</span></p>
                     </div>
                     <div class="flex gap-2">
-                        <button id="btn-ping" class="p-2.5 text-indigo-500 hover:bg-indigo-50 rounded-xl transition-colors tooltip relative group" title="Kirim Ping Desktop">
+                        ${isGroup ? `
+                        <button id="btn-add-member" class="p-3 text-indigo-500 bg-indigo-50 hover:bg-indigo-100 hover:scale-105 border border-indigo-100 rounded-xl transition-all shadow-sm tooltip relative group" title="Tambah Anggota">
+                            ${Icons.UserPlus}
+                        </button>
+                        ` : ''}
+                        <button id="btn-ping" class="p-3 text-amber-500 bg-amber-50 hover:bg-amber-100 hover:scale-105 border border-amber-100 rounded-xl transition-all shadow-sm tooltip relative group" title="Kirim Ping Desktop">
                             ${Icons.Zap}
                         </button>
                     </div>
                 </div>
 
                 <!-- Messages Area -->
-                <div id="messages-container" class="flex-1 overflow-y-auto p-5 space-y-4 relative bg-gradient-to-b from-transparent to-slate-50/50 pb-20">
+                <div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-5 relative bg-gradient-to-b from-transparent to-white/20 pb-32">
                     <!-- Injected -->
                 </div>
 
-                <!-- Input Area -->
-                <div class="p-4 bg-white/80 backdrop-blur-xl border-t border-slate-200/50 flex items-end gap-2 flex-shrink-0 absolute bottom-0 w-full">
-                    
-                    <!-- Attach Menu -->
-                    <div class="relative">
-                        <button id="btn-attach-menu" class="p-3 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 rounded-xl transition-colors flex-shrink-0">
-                            ${Icons.Paperclip}
-                        </button>
-                        <div id="attach-dropdown" class="absolute bottom-14 left-0 bg-white border border-slate-100 shadow-xl rounded-2xl p-2 flex flex-col gap-1 hide w-40 z-50 transform origin-bottom-left transition-all">
-                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="image">
-                                <span class="text-indigo-500">${Icons.Image}</span> Gambar
+                <!-- Floating Input Area -->
+                <div class="absolute bottom-6 left-6 right-6 z-20 fade-in">
+                    <div class="bg-white/70 backdrop-blur-xl border border-white/80 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-3xl p-2 flex items-end gap-2">
+                        
+                        <!-- Attach Menu -->
+                        <div class="relative">
+                            <button id="btn-attach-menu" class="p-3.5 text-slate-400 hover:bg-white hover:text-violet-600 hover:shadow-sm rounded-2xl transition-all flex-shrink-0">
+                                ${Icons.Paperclip}
                             </button>
-                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="video">
-                                <span class="text-rose-500">${Icons.Video}</span> Video
-                            </button>
-                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="file">
-                                <span class="text-emerald-500">${Icons.File}</span> Dokumen
-                            </button>
+                            <div id="attach-dropdown" class="absolute bottom-16 left-0 bg-white/90 backdrop-blur-xl border border-white shadow-2xl rounded-2xl p-2 flex flex-col gap-1 hide w-44 z-50 transform origin-bottom-left transition-all">
+                                <button class="attach-opt flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl text-sm font-bold text-slate-700 w-full text-left transition-colors" data-type="image">
+                                    <span class="text-violet-500">${Icons.Image}</span> Gambar
+                                </button>
+                                <button class="attach-opt flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl text-sm font-bold text-slate-700 w-full text-left transition-colors" data-type="video">
+                                    <span class="text-rose-500">${Icons.Video}</span> Video
+                                </button>
+                                <button class="attach-opt flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl text-sm font-bold text-slate-700 w-full text-left transition-colors" data-type="file">
+                                    <span class="text-emerald-500">${Icons.File}</span> Dokumen
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    <input type="file" id="file-input" class="hidden">
+                        <input type="file" id="file-input" class="hidden">
 
-                    <div class="flex-1 bg-slate-100/80 rounded-2xl flex items-center px-4 overflow-hidden focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100 focus-within:border-indigo-300 transition-all border border-transparent">
-                        <textarea id="chat-input" class="w-full max-h-32 py-3.5 outline-none resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-medium" placeholder="Ketik pesan..." rows="1"></textarea>
+                        <div class="flex-1 bg-white/50 rounded-[1.25rem] flex items-center px-4 overflow-hidden border border-white/60 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-300 transition-all shadow-inner">
+                            <textarea id="chat-input" class="w-full max-h-32 py-4 outline-none resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-semibold" placeholder="Ketik pesan..." rows="1"></textarea>
+                        </div>
+                        
+                        <button id="btn-send" class="p-4 rounded-[1.25rem] flex-shrink-0 transition-all bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:transform-none">
+                            ${Icons.Send}
+                        </button>
                     </div>
-                    
-                    <button id="btn-send" class="p-3.5 rounded-xl flex-shrink-0 transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 hover:shadow-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
-                        ${Icons.Send}
-                    </button>
                 </div>
             `;
         }
@@ -700,9 +766,9 @@
             const container = document.getElementById('session-list');
             if(!container) return;
             container.innerHTML = state.sessions.map(session => `
-                <button class="session-btn relative rounded-2xl transition-all duration-300 ${state.activeSessionId === session.id ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-slate-900 shadow-[0_0_15px_rgba(99,102,241,0.5)] scale-110' : 'opacity-60 hover:opacity-100 hover:scale-105'}" data-id="${session.id}" title="${session.name}">
-                    <img src="${session.avatar}" alt="${session.name}" class="w-11 h-11 rounded-2xl object-cover" />
-                    ${session.isLocked ? `<div class="absolute -bottom-1 -right-1 bg-rose-500 text-white rounded-full p-0.5 border-2 border-slate-900 w-4 h-4 flex items-center justify-center"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>` : ''}
+                <button class="session-btn relative rounded-[1.25rem] transition-all duration-300 ${state.activeSessionId === session.id ? 'ring-[3px] ring-white ring-offset-[3px] ring-offset-slate-900 shadow-[0_0_20px_rgba(255,255,255,0.3)] scale-110' : 'opacity-50 hover:opacity-100 hover:scale-110'}" data-id="${session.id}" title="${session.name}">
+                    <img src="${session.avatar}" alt="${session.name}" class="w-12 h-12 rounded-[1.25rem] object-cover border border-slate-700" />
+                    ${session.isLocked ? `<div class="absolute -bottom-1.5 -right-1.5 bg-rose-500 text-white rounded-full p-1 border-[3px] border-slate-900 w-5 h-5 flex items-center justify-center shadow-sm"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>` : ''}
                 </button>
             `).join('');
         }
@@ -717,13 +783,13 @@
                 .sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
 
             if (myChats.length === 0) {
-                container.innerHTML = `<div class="text-center p-6 text-xs font-medium text-slate-400 mt-10">Belum ada percakapan.</div>`;
+                container.innerHTML = `<div class="text-center p-6 text-sm font-semibold text-slate-400 mt-10">Belum ada percakapan.</div>`;
                 return;
             }
 
             container.innerHTML = myChats.map(chat => {
                 const isGroup = state.groups.some(g => g.id === chat.id);
-                let title = "Unknown", avatar = "", targetStatus = false, isUnread = false; // Add unread logic if needed later
+                let title = "Unknown", avatar = "", targetStatus = false;
 
                 if (isGroup) {
                     const g = state.groups.find(g => g.id === chat.id);
@@ -740,19 +806,24 @@
 
                 const isActive = state.activeChatId === chat.id;
                 const time = chat.lastMessageTime ? new Date(chat.lastMessageTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                
+                const isUnread = chat.lastMessageSender && chat.lastMessageSender !== me.id && (!chat.readBy || !chat.readBy[me.id] || chat.readBy[me.id] < chat.lastMessageTime);
 
                 return `
-                    <button class="chat-item-btn w-full flex items-center p-3 rounded-2xl transition-all ${isActive ? 'bg-indigo-50/80 shadow-sm border border-indigo-100/50' : 'hover:bg-slate-50 border border-transparent'}" data-id="${chat.id}">
-                        <div class="relative mr-3.5 flex-shrink-0">
-                            <img src="${avatar}" class="w-12 h-12 rounded-2xl object-cover shadow-sm border border-slate-100" />
-                            ${!isGroup ? `<div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${targetStatus ? 'bg-emerald-500' : 'bg-slate-300'}"></div>` : ''}
+                    <button class="chat-item-btn w-full flex items-center p-3.5 rounded-[1.25rem] transition-all duration-300 ${isActive ? 'bg-white/60 shadow-sm border border-white text-indigo-900 scale-[1.02]' : 'hover:bg-white/40 border border-transparent text-slate-800'}" data-id="${chat.id}">
+                        <div class="relative mr-4 flex-shrink-0">
+                            <img src="${avatar}" class="w-12 h-12 rounded-[1rem] object-cover shadow-sm border border-white/50" />
+                            ${!isGroup ? `<div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-[2.5px] border-white ${targetStatus ? 'bg-emerald-500' : 'bg-slate-300'} shadow-sm"></div>` : ''}
                         </div>
                         <div class="flex-1 text-left min-w-0">
-                            <div class="flex justify-between items-baseline mb-0.5">
-                                <h3 class="font-bold text-slate-800 truncate text-sm ${isActive ? 'text-indigo-900' : ''}">${title}</h3>
-                                <span class="text-[10px] font-semibold text-slate-400 ml-2 whitespace-nowrap">${time}</span>
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h3 class="font-bold truncate text-[15px] ${isActive ? 'text-indigo-900' : (isUnread ? 'text-slate-900 font-extrabold' : '')}">${title}</h3>
+                                <span class="text-[10px] font-bold ${isUnread ? 'text-indigo-500' : 'text-slate-400'} ml-2 whitespace-nowrap">${time}</span>
                             </div>
-                            <p class="text-xs text-slate-500 truncate font-medium ${isActive ? 'text-indigo-700/70' : ''}">${chat.lastMessage || 'Mulai chat...'}</p>
+                            <div class="flex items-center justify-between">
+                                <p class="text-[13px] truncate ${isUnread ? 'font-bold text-slate-800' : 'font-semibold text-slate-500'} ${isActive ? 'text-indigo-700/80' : ''}">${chat.lastMessage || 'Mulai chat...'}</p>
+                                ${isUnread ? `<div class="ml-2 w-2.5 h-2.5 bg-indigo-500 rounded-full shadow-sm flex-shrink-0"></div>` : ''}
+                            </div>
                         </div>
                     </button>
                 `;
@@ -775,33 +846,33 @@
                 const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                 const isPing = msg.type === 'ping';
                 
-                // Group messages from same user visually
                 const prevMsg = index > 0 ? chatMessages[index - 1] : null;
                 const isFirstInGroup = !prevMsg || prevMsg.senderId !== msg.senderId;
 
                 let contentHtml = '';
                 if (isPing) {
-                    contentHtml = `<div class="font-bold text-center w-full flex items-center justify-center gap-2"><span class="text-lg">⚡</span> PING!</div>`;
+                    contentHtml = `<div class="font-extrabold text-center w-full flex items-center justify-center gap-2 text-lg"><span class="text-2xl animate-bounce">⚡</span> PING!</div>`;
                 } else if (msg.type === 'image' && msg.fileUrl) {
-                    contentHtml = `<img src="${msg.fileUrl}" alt="Attached" class="max-w-full rounded-xl mb-1 max-h-64 object-cover border border-white/20 shadow-sm cursor-pointer hover:opacity-90 transition-opacity" onclick="window.open(this.src)" />`;
+                    contentHtml = `<img src="${msg.fileUrl}" alt="Attached" class="max-w-full rounded-[1rem] mb-2 max-h-72 object-cover border border-white/30 shadow-md cursor-pointer hover:opacity-90 transition-opacity" onclick="window.open(this.src)" />`;
                 } else if (msg.type === 'video' && msg.fileUrl) {
-                    contentHtml = `<video src="${msg.fileUrl}" controls class="max-w-full rounded-xl mb-1 max-h-64 border border-white/20 shadow-sm"></video>`;
+                    contentHtml = `<video src="${msg.fileUrl}" controls class="max-w-full rounded-[1rem] mb-2 max-h-72 border border-white/30 shadow-md"></video>`;
                 } else if (msg.type === 'file' && msg.fileUrl) {
-                    contentHtml = `<a href="${msg.fileUrl}" download="Attachment" class="flex items-center gap-2 p-3 bg-white/20 rounded-xl hover:bg-white/30 transition-colors no-underline text-inherit"><span class="p-2 bg-white/40 rounded-lg">${Icons.File}</span> <span class="font-medium text-sm underline">Unduh File</span></a>`;
+                    // Tambahkan nama file di notifikasi dokumen
+                    contentHtml = `<a href="${msg.fileUrl}" target="_blank" class="flex items-center gap-3 p-3.5 bg-white/20 rounded-xl hover:bg-white/40 transition-all no-underline text-inherit border border-white/20"><span class="p-2.5 bg-white/50 rounded-lg shadow-sm">${Icons.File}</span> <div class="flex flex-col"><span class="font-bold text-sm underline decoration-2 underline-offset-2">Unduh File</span><span class="text-[10px] opacity-70 truncate max-w-[150px]">${msg.fileName || 'Document'}</span></div></a>`;
                 }
                 
                 if (msg.text && !isPing) {
-                    contentHtml += `<p class="text-[13px] break-words leading-relaxed font-medium mt-1">${msg.text.replace(/\n/g, '<br>')}</p>`;
+                    contentHtml += `<p class="text-[14px] break-words leading-relaxed font-semibold mt-1">${msg.text.replace(/\n/g, '<br>')}</p>`;
                 }
                 
                 return `
-                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'} fade-in ${isFirstInGroup ? 'mt-3' : 'mt-1'}">
-                        <div class="max-w-[80%] rounded-2xl px-4 py-2.5 relative ${isMine ? 'glass-message-mine' : 'glass-message-other'} ${isPing ? 'message-ping' : ''}">
-                            ${isGroup && !isMine && isFirstInGroup ? `<p class="text-[10px] font-bold text-indigo-500 mb-1 tracking-wide">${msg.senderName}</p>` : ''}
+                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'} fade-in ${isFirstInGroup ? 'mt-4' : 'mt-1.5'}">
+                        <div class="max-w-[75%] rounded-[1.25rem] px-5 py-3 relative ${isMine ? 'glass-message-mine' : 'glass-message-other'} ${isPing ? 'message-ping' : ''}">
+                            ${isGroup && !isMine && isFirstInGroup ? `<p class="text-[11px] font-black text-violet-600 mb-1.5 tracking-wider uppercase">${msg.senderName}</p>` : ''}
                             
                             ${contentHtml}
                             
-                            <div class="text-[9px] mt-1.5 flex justify-end items-center opacity-70 font-semibold tracking-wider">
+                            <div class="text-[10px] mt-2 flex justify-end items-center opacity-70 font-bold tracking-widest">
                                 ${time}
                             </div>
                         </div>
@@ -814,21 +885,21 @@
 
         function renderLockOverlay(user) {
             return `
-                <div class="absolute inset-0 z-40 bg-slate-900/40 backdrop-blur-md flex items-center justify-center fade-in p-4">
-                    <div class="glass p-10 rounded-[2rem] shadow-2xl flex flex-col items-center w-full max-w-sm border border-white/20 text-center relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
-                        <img src="${user.avatar}" class="w-24 h-24 rounded-3xl mb-5 shadow-lg border-4 border-white object-cover">
-                        <h2 class="text-2xl font-bold text-slate-800">${user.name}</h2>
-                        <p class="text-sm font-semibold text-indigo-600 mb-8 flex items-center gap-1.5 justify-center bg-indigo-50 px-3 py-1 rounded-full mt-2">
+                <div class="absolute inset-0 z-40 bg-slate-900/30 backdrop-blur-xl flex items-center justify-center fade-in p-4">
+                    <div class="glass p-10 rounded-[2.5rem] shadow-2xl flex flex-col items-center w-full max-w-sm border border-white/50 text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+                        <img src="${user.avatar}" class="w-24 h-24 rounded-[1.5rem] mb-6 shadow-xl border-4 border-white object-cover">
+                        <h2 class="text-3xl font-extrabold text-slate-800">${user.name}</h2>
+                        <p class="text-sm font-bold text-rose-500 mb-8 flex items-center gap-2 justify-center bg-rose-50 px-4 py-1.5 rounded-full mt-3 shadow-inner border border-rose-100">
                             ${Icons.Lock} Ruang Terkunci
                         </p>
                         
                         <form id="unlock-form" class="w-full">
-                            <input type="password" id="unlock-pass" class="w-full px-5 py-3.5 rounded-xl glass-input mb-4 text-center text-lg tracking-[0.3em] font-bold" placeholder="••••••••">
-                            <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 transition-colors font-bold tracking-wide">Buka Kunci</button>
+                            <input type="password" id="unlock-pass" class="w-full px-5 py-4 rounded-2xl glass-input mb-5 text-center text-xl tracking-[0.3em] font-black" placeholder="••••••••">
+                            <button type="submit" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 transition-all font-bold text-lg tracking-wide">Buka Kunci</button>
                         </form>
 
-                        <button id="btn-logout-locked" class="mt-6 text-xs text-slate-400 hover:text-rose-500 font-semibold transition-colors">Keluar dari Sesi Ini</button>
+                        <button id="btn-logout-locked" class="mt-8 text-sm text-slate-400 hover:text-rose-500 font-bold transition-colors">Keluar dari Sesi Ini</button>
                     </div>
                 </div>
             `;
@@ -839,7 +910,7 @@
             const pass = document.getElementById('unlock-pass').value;
             const user = getActiveUser();
             
-            if (pass === user.password) {
+            if (pass === user.lockPassword) {
                 user.isLocked = false;
                 renderApp();
                 resetIdleTimer();
@@ -852,7 +923,7 @@
             clearTimeout(state.idleTimer);
             const user = getActiveUser();
             
-            if (user && user.autoLockMinutes > 0 && !user.isLocked) {
+            if (user && user.autoLockMinutes > 0 && !user.isLocked && user.lockPassword) {
                 state.idleTimer = setTimeout(() => {
                     user.isLocked = true;
                     renderApp();
@@ -893,6 +964,10 @@
             const lockBtn = document.getElementById('btn-lock');
             if(lockBtn) lockBtn.addEventListener('click', () => {
                 const user = getActiveUser();
+                if (!user.lockPassword) {
+                    showToast("Atur Password Kunci di Pengaturan terlebih dahulu.", "error");
+                    return;
+                }
                 user.isLocked = true;
                 renderApp();
             });
@@ -901,6 +976,7 @@
             document.getElementById('btn-settings')?.addEventListener('click', renderSettingsModal);
             document.getElementById('btn-show-profile')?.addEventListener('click', () => renderProfileCardModal(getActiveUser()));
             document.getElementById('btn-new-group')?.addEventListener('click', renderNewGroupModal);
+            document.getElementById('btn-add-member')?.addEventListener('click', () => renderAddMemberModal(state.activeChatId));
             
             // Back button mobile
             document.getElementById('btn-back-chat')?.addEventListener('click', () => {
@@ -908,37 +984,83 @@
                 renderApp();
             });
 
-            // Search Logic
+            // Fitur Pencarian Cerdas (Autocomplete Suggestion)
             const searchForm = document.getElementById('search-form');
-            if(searchForm) searchForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const input = document.getElementById('search-input').value.trim().toUpperCase();
-                if(!input) return;
-                
-                const me = getActiveUser();
-                if(input === me.id) return showToast("Tidak bisa chat dengan diri sendiri.", "info");
+            const searchInput = document.getElementById('search-input');
+            const suggestionsBox = document.getElementById('search-suggestions');
 
-                const foundUser = state.users.find(u => u.id === input);
-                if (foundUser) {
-                    state.activeChatId = [me.id, foundUser.id].sort().join('_');
-                    renderApp();
-                    return;
-                }
+            if(searchInput && suggestionsBox) {
+                searchInput.addEventListener('input', (e) => {
+                    const val = e.target.value.trim().toLowerCase();
+                    if (!val) {
+                        suggestionsBox.classList.add('hide');
+                        return;
+                    }
 
-                const foundGroup = state.groups.find(g => g.id === input);
-                if (foundGroup) {
-                    state.activeChatId = foundGroup.id;
-                    renderApp();
-                    return;
-                }
+                    const me = getActiveUser();
+                    let results = [];
 
-                showToast("ID tidak ditemukan.", "error");
-            });
+                    // Filter Users
+                    state.users.forEach(u => {
+                        if (u.id !== me.id && (u.id.toLowerCase().includes(val) || u.name.toLowerCase().includes(val))) {
+                            results.push({...u, isGroup: false});
+                        }
+                    });
+
+                    // Filter Groups
+                    state.groups.forEach(g => {
+                        if (g.id.toLowerCase().includes(val) || g.name.toLowerCase().includes(val)) {
+                            results.push({...g, isGroup: true});
+                        }
+                    });
+
+                    // Tampilkan Hasil Suggestion
+                    if (results.length > 0) {
+                        suggestionsBox.innerHTML = results.map(r => `
+                            <div class="suggestion-item p-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 border-b border-slate-100/50 last:border-0 transition-colors" data-id="${r.id}" data-isgroup="${r.isGroup}">
+                                <img src="${r.avatar || `https://placehold.co/100x100/8b5cf6/ffffff?text=${r.name.charAt(0).toUpperCase()}`}" class="w-10 h-10 rounded-[1rem] object-cover shadow-sm border border-slate-200">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 leading-tight truncate">${r.name}</p>
+                                    <p class="text-[10px] font-semibold text-slate-500 mt-0.5">${r.isGroup ? 'Grup' : 'Pengguna'} • ID: ${r.id}</p>
+                                </div>
+                            </div>
+                        `).join('');
+                        suggestionsBox.classList.remove('hide');
+
+                        document.querySelectorAll('.suggestion-item').forEach(item => {
+                            item.addEventListener('click', (ev) => {
+                                const targetId = ev.currentTarget.dataset.id;
+                                const isGroup = ev.currentTarget.dataset.isgroup === 'true';
+
+                                if (isGroup) {
+                                    state.activeChatId = targetId;
+                                } else {
+                                    state.activeChatId = [me.id, targetId].sort().join('_');
+                                }
+                                suggestionsBox.classList.add('hide');
+                                searchInput.value = '';
+                                renderApp();
+                            });
+                        });
+                    } else {
+                        suggestionsBox.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 font-bold uppercase tracking-wider">Pencarian Tidak Ditemukan</div>`;
+                        suggestionsBox.classList.remove('hide');
+                    }
+                });
+
+                // Sembunyikan suggestion jika klik di luar box
+                document.addEventListener('click', (e) => {
+                    if(searchForm && !searchForm.contains(e.target) && suggestionsBox && !suggestionsBox.contains(e.target)) {
+                        suggestionsBox.classList.add('hide');
+                    }
+                });
+            }
 
             // Chat Selection
             document.querySelectorAll('.chat-item-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     state.activeChatId = e.currentTarget.dataset.id;
+                    markChatAsRead(state.activeChatId);
                     renderApp();
                 });
             });
@@ -1002,18 +1124,38 @@
                     fileInput.addEventListener('change', (e) => {
                         const file = e.target.files[0];
                         if (!file) return;
-                        if (file.size > 800 * 1024) return showToast("Maksimal ukuran file 800KB untuk demo ini.", "error");
 
-                        const reader = new FileReader();
-                        reader.onloadend = () => sendMessage(currentFileType, reader.result, file.type);
-                        reader.readAsDataURL(file);
+                        // Tampilkan indikator loading dan nonaktifkan tombol send
+                        showToast(`Mengunggah ${file.name}, mohon tunggu...`, "info");
+                        if(sendBtn) sendBtn.disabled = true;
+
+                        // Gunakan Firebase Storage: Tidak ada batas ukuran selain limit Storage
+                        const storageRef = ref(storage, `artifacts/${APP_ID}/attachments/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`);
+                        const uploadTask = uploadBytesResumable(storageRef, file);
+
+                        uploadTask.on('state_changed',
+                            (snapshot) => {
+                                // Ruang untuk ProgressBar jika dibutuhkan kelak
+                            },
+                            (error) => {
+                                console.error(error);
+                                showToast("Gagal mengunggah file.", "error");
+                                if(sendBtn) sendBtn.disabled = false;
+                            },
+                            () => {
+                                getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+                                    sendMessage(currentFileType, downloadURL, file.type, file.name);
+                                    if(sendBtn) sendBtn.disabled = false;
+                                });
+                            }
+                        );
                         fileInput.value = ''; // reset
                     });
                 }
             }
         }
 
-        async function sendMessage(msgType, fileUrl = null, fileMime = null) {
+        async function sendMessage(msgType, fileUrl = null, fileMime = null, fileName = null) {
             const chatInput = document.getElementById('chat-input');
             const text = chatInput ? chatInput.value.trim() : '';
             
@@ -1047,6 +1189,7 @@
                 type: msgType,
                 text: text,
                 fileUrl: fileUrl || null,
+                fileName: fileName || null,
                 timestamp: Date.now()
             };
 
@@ -1087,7 +1230,8 @@
                     type: chatType,
                     participants: participants,
                     lastMessage: lastMsgText,
-                    lastMessageTime: messageData.timestamp
+                    lastMessageTime: messageData.timestamp,
+                    lastMessageSender: me.id
                 };
 
                 if (existingChat && existingChat._docId) {
@@ -1127,27 +1271,27 @@
 
         function renderProfileCardModal(user, isNew = false) {
             modalContainer.innerHTML = `
-                <div class="glass p-8 rounded-[2rem] text-center shadow-2xl relative border border-white/50 w-full max-w-sm zoom-in">
-                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                <div class="glass p-10 rounded-[2.5rem] text-center shadow-2xl relative border border-white/60 w-full max-w-sm zoom-in bg-white/70">
+                    <button id="close-modal-btn" class="absolute top-6 right-6 text-slate-400 hover:text-slate-800 bg-white/60 hover:bg-white rounded-full p-2 transition-all shadow-sm">
                         ${Icons.X}
                     </button>
                     
-                    ${isNew ? '<span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full uppercase tracking-widest mb-4 inline-block">Akun Berhasil Dibuat</span>' : ''}
+                    ${isNew ? '<span class="px-4 py-1.5 bg-emerald-100 text-emerald-700 text-[11px] font-black rounded-full uppercase tracking-widest mb-6 inline-block shadow-sm border border-emerald-200">Akun Berhasil Dibuat</span>' : ''}
                     
-                    <h3 class="text-xl font-bold text-slate-800 mb-6 font-serif">Kartu Profil ECP</h3>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-6 font-serif tracking-tight">Kartu Profil ECP</h3>
                     
-                    <div class="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-2xl shadow-inner border border-indigo-100/50 mb-6 relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-2 bg-indigo-500"></div>
-                        <img src="${user.avatar}" class="w-24 h-24 rounded-2xl mx-auto mb-4 relative z-10 shadow-md border-4 border-white object-cover" />
-                        <h2 class="text-xl font-bold text-slate-800 relative z-10">${user.name}</h2>
+                    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-8 rounded-[2rem] shadow-inner border border-indigo-100/50 mb-8 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-violet-500"></div>
+                        <img src="${user.avatar}" class="w-28 h-28 rounded-[1.5rem] mx-auto mb-5 relative z-10 shadow-xl border-4 border-white object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <h2 class="text-2xl font-black text-slate-800 relative z-10">${user.name}</h2>
                         
-                        <div class="mt-4 pt-4 border-t border-indigo-100 relative z-10">
-                            <p class="text-[10px] text-indigo-500 font-bold uppercase tracking-widest mb-1">ID Unik ECP</p>
-                            <div class="text-3xl font-mono font-bold tracking-[0.2em] text-slate-800 bg-white py-2 rounded-xl border border-indigo-100 select-all cursor-pointer shadow-sm hover:border-indigo-300 transition-colors" title="Block untuk Copy">${user.id}</div>
+                        <div class="mt-6 pt-6 border-t border-indigo-200/60 relative z-10">
+                            <p class="text-[11px] text-indigo-600 font-black uppercase tracking-widest mb-2">ID Unik ECP</p>
+                            <div class="text-4xl font-mono font-black tracking-[0.25em] text-slate-800 bg-white/80 py-3 rounded-2xl border border-indigo-100 select-all cursor-pointer shadow-sm hover:border-indigo-300 hover:bg-white transition-all" title="Block untuk Copy">${user.id}</div>
                         </div>
                     </div>
                     
-                    <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                    <p class="text-sm text-slate-500 font-semibold leading-relaxed px-2">
                         ID ini adalah identitas Anda di ECP. Bagikan kepada kolega untuk mulai berkomunikasi.
                     </p>
                 </div>
@@ -1159,25 +1303,31 @@
         function renderSettingsModal() {
             const user = getActiveUser();
             modalContainer.innerHTML = `
-                <div class="glass p-8 rounded-[2rem] w-full max-w-sm border border-white/50 shadow-2xl zoom-in relative">
-                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                <div class="glass p-10 rounded-[2.5rem] w-full max-w-sm border border-white/60 shadow-2xl zoom-in relative bg-white/70">
+                    <button id="close-modal-btn" class="absolute top-6 right-6 text-slate-400 hover:text-slate-800 bg-white/60 hover:bg-white rounded-full p-2 transition-all shadow-sm">
                         ${Icons.X}
                     </button>
-                    <h3 class="text-xl font-bold text-slate-800 mb-6">Pengaturan Profil</h3>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-8">Pengaturan Profil</h3>
                     
-                    <div class="mb-6">
-                        <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Kunci Otomatis (Auto-Lock)</label>
-                        <select id="auto-lock-select" class="w-full px-4 py-3.5 rounded-xl glass-input text-sm font-medium">
+                    <div class="mb-5">
+                        <label class="block text-xs font-black text-slate-500 mb-3 uppercase tracking-widest">Password Kunci Aplikasi</label>
+                        <input type="password" id="setting-lock-pass" class="w-full px-5 py-4 rounded-2xl glass-input text-base font-bold shadow-inner placeholder-slate-400" placeholder="Setel password baru..." value="${user.lockPassword || ''}">
+                        <p class="text-[10px] text-slate-500 mt-2 font-semibold leading-relaxed">Password ini digunakan untuk membuka layar saat aplikasi dikunci manual atau otomatis.</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-xs font-black text-slate-500 mb-3 uppercase tracking-widest">Kunci Otomatis (Auto-Lock)</label>
+                        <select id="auto-lock-select" class="w-full px-5 py-4 rounded-2xl glass-input text-base font-bold shadow-inner">
                             <option value="0" ${user.autoLockMinutes === 0 ? 'selected' : ''}>Jangan pernah (Manual)</option>
                             <option value="1" ${user.autoLockMinutes === 1 ? 'selected' : ''}>Setelah 1 Menit</option>
                             <option value="5" ${user.autoLockMinutes === 5 ? 'selected' : ''}>Setelah 5 Menit</option>
                             <option value="15" ${user.autoLockMinutes === 15 ? 'selected' : ''}>Setelah 15 Menit</option>
                         </select>
-                        <p class="text-[10px] text-slate-500 mt-2 font-medium leading-relaxed">Profil akan otomatis terkunci dan menyamarkan layar jika tidak ada aktivitas.</p>
+                        <p class="text-xs text-slate-500 mt-3 font-semibold leading-relaxed">Profil akan otomatis terkunci dan menyamarkan layar jika tidak ada aktivitas (wajib pasang Password).</p>
                     </div>
 
-                    <button id="save-settings-btn" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 font-bold transition-colors mb-3">Simpan Pengaturan</button>
-                    <button id="btn-logout-settings" class="w-full py-3.5 bg-rose-50 text-rose-600 rounded-xl font-bold hover:bg-rose-100 transition-colors">Keluar dari Akun (Logout)</button>
+                    <button id="save-settings-btn" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 font-bold text-lg transition-all mb-4">Simpan Pengaturan</button>
+                    <button id="btn-logout-settings" class="w-full py-4 bg-rose-50 text-rose-600 rounded-2xl font-bold text-lg hover:bg-rose-100 hover:text-rose-700 transition-colors border border-rose-100">Keluar (Logout)</button>
                 </div>
             `;
             modalContainer.classList.remove('hide');
@@ -1186,9 +1336,22 @@
             document.getElementById('close-modal-btn').addEventListener('click', closeModal);
             document.getElementById('btn-logout-settings').addEventListener('click', handleLogout);
             
-            document.getElementById('save-settings-btn').addEventListener('click', () => {
+            document.getElementById('save-settings-btn').addEventListener('click', async () => {
                 const val = parseInt(document.getElementById('auto-lock-select').value);
+                const lockPass = document.getElementById('setting-lock-pass').value;
+                
                 user.autoLockMinutes = val;
+                user.lockPassword = lockPass;
+                
+                if (user._docId) {
+                    try {
+                        await updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'users', user._docId), { 
+                            autoLockMinutes: val,
+                            lockPassword: lockPass
+                        });
+                    } catch(e) { console.error(e); }
+                }
+
                 resetIdleTimer();
                 closeModal();
                 showToast("Pengaturan berhasil disimpan", "success");
@@ -1197,21 +1360,21 @@
 
         function renderNewGroupModal() {
             modalContainer.innerHTML = `
-                <div class="glass w-full max-w-sm rounded-[2rem] p-8 shadow-2xl zoom-in relative border border-white/50">
-                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                <div class="glass w-full max-w-sm rounded-[2.5rem] p-10 shadow-2xl zoom-in relative border border-white/60 bg-white/70">
+                    <button id="close-modal-btn" class="absolute top-6 right-6 text-slate-400 hover:text-slate-800 bg-white/60 hover:bg-white rounded-full p-2 transition-all shadow-sm">
                         ${Icons.X}
                     </button>
-                    <h3 class="text-xl font-bold text-slate-800 mb-6">Buat Grup Baru</h3>
-                    <form id="group-form" class="space-y-5">
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-8">Buat Grup Baru</h3>
+                    <form id="group-form" class="space-y-6">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Nama Grup</label>
-                            <input type="text" id="group-name" required class="w-full px-4 py-3.5 rounded-xl glass-input placeholder-slate-400 font-medium" placeholder="Contoh: Tim Proyek ECP">
+                            <label class="block text-xs font-black text-slate-500 mb-3 uppercase tracking-widest">Nama Grup</label>
+                            <input type="text" id="group-name" required class="w-full px-5 py-4 rounded-2xl glass-input placeholder-slate-400 font-bold text-lg shadow-inner" placeholder="Contoh: Tim Proyek ECP">
                         </div>
-                        <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100/50">
-                            <p class="text-[11px] text-indigo-700 font-medium leading-relaxed">Grup akan mendapat ID 6 digit otomatis. Bagikan ID tersebut ke rekan Anda agar mereka dapat mencari dan mengirim pesan ke grup ini.</p>
+                        <div class="p-4 bg-violet-50/80 rounded-2xl border border-violet-100 shadow-sm">
+                            <p class="text-xs text-violet-700 font-semibold leading-relaxed">Grup akan mendapat ID 6 digit otomatis. Bagikan ID tersebut ke rekan Anda agar mereka dapat mencari dan mengirim pesan ke grup ini.</p>
                         </div>
-                        <div class="pt-2">
-                            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 transition-colors">Buat Grup Sekarang</button>
+                        <div class="pt-4">
+                            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-lg py-4 rounded-2xl shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 transition-all">Buat Grup Sekarang</button>
                         </div>
                     </form>
                 </div>
@@ -1246,6 +1409,130 @@
                     showToast("Gagal membuat grup", "error");
                 }
             });
+        }
+
+        async function markChatAsRead(chatId) {
+            const me = getActiveUser();
+            if (!me) return;
+            const chat = state.chats.find(c => c.id === chatId);
+            if (chat && chat._docId) {
+                const readBy = chat.readBy || {};
+                if ((readBy[me.id] || 0) < (chat.lastMessageTime || 0)) {
+                    readBy[me.id] = Date.now();
+                    try {
+                        await updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'chats', chat._docId), { readBy: readBy });
+                    } catch(e) { console.error("Error marking chat as read", e); }
+                }
+            }
+        }
+
+        function renderAddMemberModal(groupId) {
+            const group = state.groups.find(g => g.id === groupId);
+            const me = getActiveUser();
+
+            if (!group) return;
+
+            // Dapatkan user ID dari semua kontak (direct chat) yang pernah kita hubungi
+            const myDirectChats = state.chats.filter(c => c.type === 'direct' && c.participants.includes(me.id));
+            let contactIds = new Set();
+            myDirectChats.forEach(c => {
+                c.participants.forEach(p => {
+                    if (p !== me.id) contactIds.add(p);
+                });
+            });
+
+            // Filter data user dan kecualikan yang sudah ada di dalam grup
+            const contacts = Array.from(contactIds)
+                .map(id => state.users.find(u => u.id === id))
+                .filter(u => u && !group.members.includes(u.id));
+
+            modalContainer.innerHTML = `
+                <div class="glass w-full max-w-sm rounded-[2.5rem] p-10 shadow-2xl zoom-in relative border border-white/60 bg-white/70">
+                    <button id="close-modal-btn" class="absolute top-6 right-6 text-slate-400 hover:text-slate-800 bg-white/60 hover:bg-white rounded-full p-2 transition-all shadow-sm">
+                        ${Icons.X}
+                    </button>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mb-6">Tambah Anggota</h3>
+                    
+                    <div class="mb-5">
+                        <label class="block text-[10px] font-black text-slate-500 mb-2 uppercase tracking-widest">Masukkan ID Pengguna (6 Digit)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="add-member-id-input" class="w-full px-4 py-3 rounded-xl glass-input uppercase placeholder:normal-case text-sm font-bold shadow-inner" placeholder="Contoh: A1B2C3" maxlength="6">
+                            <button id="btn-add-member-by-id" class="px-4 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors shadow-sm font-bold text-sm">Tambah</button>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] font-black text-slate-500 mb-2 uppercase tracking-widest">Atau Pilih Dari Kontak Anda</p>
+
+                    <div class="space-y-3 max-h-48 overflow-y-auto mb-2 pr-2">
+                        ${contacts.length === 0 ? `<div class="text-center text-xs text-slate-400 font-bold p-4 border border-dashed border-slate-300 rounded-xl">Tidak ada kontak tersedia.</div>` :
+                        contacts.map(c => `
+                            <div class="flex items-center justify-between p-3 bg-white/50 rounded-xl border border-white/60 shadow-sm">
+                                <div class="flex items-center gap-3">
+                                    <img src="${c.avatar}" class="w-9 h-9 rounded-[0.75rem] object-cover shadow-sm">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800 leading-tight">${c.name}</p>
+                                        <p class="text-[10px] font-mono font-bold text-slate-500 mt-0.5">${c.id}</p>
+                                    </div>
+                                </div>
+                                <button class="add-member-btn px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100 hover:bg-indigo-600 hover:text-white transition-colors shadow-sm" data-uid="${c.id}">Tambah</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            modalContainer.classList.remove('hide');
+
+            document.getElementById('close-modal-btn').addEventListener('click', () => modalContainer.classList.add('hide'));
+
+            // Fitur Tambah Member via Input ID Manual
+            const btnAddById = document.getElementById('btn-add-member-by-id');
+            const inputIdEl = document.getElementById('add-member-id-input');
+            
+            if(btnAddById && inputIdEl) {
+                btnAddById.addEventListener('click', async () => {
+                    const inputId = inputIdEl.value.trim().toUpperCase();
+                    if(!inputId) return;
+                    
+                    const targetUser = state.users.find(u => u.id === inputId);
+                    if(!targetUser) {
+                        return showToast("Pengguna dengan ID tersebut tidak ditemukan.", "error");
+                    }
+                    
+                    if(group.members.includes(targetUser.id)) {
+                        return showToast("Pengguna sudah ada di dalam grup.", "info");
+                    }
+                    
+                    await handleAddMember(groupId, targetUser.id);
+                });
+            }
+
+            document.querySelectorAll('.add-member-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const targetUid = e.currentTarget.dataset.uid;
+                    await handleAddMember(groupId, targetUid);
+                });
+            });
+        }
+
+        async function handleAddMember(groupId, userId) {
+            const group = state.groups.find(g => g.id === groupId);
+            const chat = state.chats.find(c => c.id === groupId);
+
+            if (!group || !chat) return;
+
+            const newMembers = [...group.members, userId];
+            const newParticipants = [...chat.participants, userId];
+
+            try {
+                // Update dokumen Grup dan Chat
+                await updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'groups', group._docId), { members: newMembers });
+                await updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'chats', chat._docId), { participants: newParticipants });
+                showToast("Anggota berhasil ditambahkan!", "success");
+                renderAddMemberModal(groupId); // Muat ulang modal
+                renderApp(); // Muat ulang header chat
+            } catch(err) {
+                showToast("Gagal menambahkan anggota", "error");
+            }
         }
 
         // Start App
