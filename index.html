@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECP Messenger - Professional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc; /* Latar belakang sangat terang / putih keabuan */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(238, 242, 255, 1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(241, 245, 249, 1) 0px, transparent 50%);
+            height: 100vh;
+            overflow: hidden;
+            color: #1e293b;
+        }
+
+        /* Glassmorphism Utilities - More elegant with subtle borders */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 40px -10px rgba(79, 70, 229, 0.1);
+        }
+
+        .glass-sidebar {
+            background: rgba(255, 255, 255, 0.8);
+            border-right: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .glass-dark-nav {
+            background: #0f172a; /* Slate 900 */
+            border-right: 1px solid #1e293b;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-input:focus {
+            background: #ffffff;
+            border-color: #6366f1; /* Indigo 500 */
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            outline: none;
+        }
+
+        /* Message Bubbles - Aesthetic Accent */
+        .glass-message-mine {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); /* Indigo gradient */
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.2);
+            border-bottom-right-radius: 4px !important;
+        }
+
+        .glass-message-other {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border-bottom-left-radius: 4px !important;
+        }
+        
+        .message-ping {
+            background: #fef08a; /* Yellow for ping */
+            color: #854d0e;
+            border: 1px solid #fde047;
+            animation: pulse-light 2s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+
+        /* Status Indicators */
+        .status-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            border: 2px solid white;
+        }
+        .status-online { background-color: #10b981; }
+        .status-offline { background-color: #94a3b8; }
+
+        /* Lock Blur Effect */
+        .blur-content {
+            filter: blur(12px) grayscale(20%);
+            opacity: 0.4;
+            pointer-events: none;
+            user-select: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Animations */
+        .hide { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .slide-up { animation: slideUp 0.3s ease-out forwards; }
+        .zoom-in { animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse-light { 0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(253, 224, 71, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); } }
+    </style>
+</head>
+<body class="flex items-center justify-center p-0 md:p-4 lg:p-6">
+
+    <div id="app-container" class="w-full h-full max-w-[1400px] glass rounded-none md:rounded-3xl flex overflow-hidden relative transition-all duration-500 shadow-2xl">
+        <!-- Content Injected via JS -->
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modal-container" class="fixed inset-0 z-50 flex items-center justify-center hide bg-slate-900/30 backdrop-blur-md transition-opacity p-4"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[60] flex flex-col gap-3"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration (From User Request)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDUlWjYYv0NlEZtewL0I39aSw0Sq6p5PTo",
+            authDomain: "ecp-connect.firebaseapp.com",
+            databaseURL: "https://ecp-connect-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ecp-connect",
+            storageBucket: "ecp-connect.firebasestorage.app",
+            messagingSenderId: "975091314877",
+            appId: "1:975091314877:web:6c9f11e3da122ea79547d4"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // App ID for structuring database safely
+        const APP_ID = 'ecp-connect-app';
+        const APP_START_TIME = Date.now();
+
+        // State Management
+        const state = {
+            firebaseUser: null,
+            users: [],
+            groups: [],
+            chats: [],
+            messages: [],
+            sessions: [], // {id, name, avatar, password, isLocked, autoLockMinutes, lastActive}
+            activeSessionId: null,
+            activeChatId: null,
+            isAuthMode: true,
+            authIsLogin: true,
+            loading: true,
+            idleTimer: null,
+            statusInterval: null
+        };
+
+        // Icons
+        const Icons = {
+            Search: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+            Plus: `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+            Users: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>`,
+            LogOut: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`,
+            Send: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+            Paperclip: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>`,
+            ChevronLeft: `<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
+            Lock: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
+            Unlock: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`,
+            Settings: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+            X: `<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+            Zap: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
+            Image: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`,
+            Video: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>`,
+            File: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>`
+        };
+
+        const appContainer = document.getElementById('app-container');
+        const modalContainer = document.getElementById('modal-container');
+        const toastContainer = document.getElementById('toast-container');
+
+        async function init() {
+            renderLoading();
+            setupActivityListeners();
+            
+            // Request Notification Permission
+            if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                console.error("Auth error:", err);
+                showToast("Gagal terhubung ke server Firebase.", "error");
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                state.firebaseUser = user;
+                if (user) {
+                    await restoreSavedSessions();
+                    setupDatabaseListeners();
+                    startStatusUpdater();
+                }
+            });
+        }
+
+        async function restoreSavedSessions() {
+            // Restore sessions saved in user's private firestore path to persist login
+            if (!state.firebaseUser) return;
+            const sessionsRef = collection(db, 'artifacts', APP_ID, 'users', state.firebaseUser.uid, 'saved_sessions');
+            onSnapshot(sessionsRef, (snapshot) => {
+                const savedIds = snapshot.docs.map(doc => doc.id);
+                // We will populate state.sessions properly inside the users snapshot
+                state.savedSessionIds = savedIds; 
+            }, (err) => { console.error(err); });
+        }
+
+        function setupDatabaseListeners() {
+            const usersRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'users');
+            const groupsRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'groups');
+            const chatsRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'chats');
+            const messagesRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'messages');
+
+            onSnapshot(usersRef, (snapshot) => {
+                state.users = snapshot.docs.map(doc => ({ _docId: doc.id, ...doc.data() }));
+                
+                // Sync loaded sessions with DB updates
+                if (state.savedSessionIds) {
+                    const currentActiveIds = state.sessions.map(s => s.id);
+                    state.savedSessionIds.forEach(id => {
+                        if (!currentActiveIds.includes(id)) {
+                            const u = state.users.find(user => user.id === id);
+                            if (u) {
+                                state.sessions.push({ ...u, isLocked: false, autoLockMinutes: 0 });
+                                if (!state.activeSessionId) state.activeSessionId = u.id;
+                            }
+                        }
+                    });
+                }
+                
+                if (state.loading) { 
+                    state.loading = false; 
+                    if (state.sessions.length > 0) state.isAuthMode = false;
+                    renderApp(); 
+                } else if (!state.isAuthMode) {
+                    renderApp(); 
+                }
+            });
+
+            onSnapshot(groupsRef, (snapshot) => {
+                state.groups = snapshot.docs.map(doc => ({ _docId: doc.id, ...doc.data() }));
+                if(!state.loading && !state.isAuthMode) renderApp();
+            });
+
+            onSnapshot(chatsRef, (snapshot) => {
+                state.chats = snapshot.docs.map(doc => ({ _docId: doc.id, ...doc.data() }));
+                if(!state.loading && !state.isAuthMode) renderApp();
+            });
+
+            onSnapshot(messagesRef, (snapshot) => {
+                snapshot.docChanges().forEach(change => {
+                    if (change.type === 'added') {
+                        const msg = change.doc.data();
+                        handleNewMessage(msg);
+                    }
+                });
+
+                state.messages = snapshot.docs.map(doc => ({ _docId: doc.id, ...doc.data() }));
+                if(!state.loading && !state.isAuthMode) {
+                    renderApp();
+                    scrollToBottom();
+                }
+            });
+        }
+
+        function startStatusUpdater() {
+            if(state.statusInterval) clearInterval(state.statusInterval);
+            state.statusInterval = setInterval(() => {
+                const user = getActiveUser();
+                if (user && !user.isLocked) {
+                    const dbUser = state.users.find(u => u.id === user.id);
+                    if (dbUser && dbUser._docId) {
+                        updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'users', dbUser._docId), {
+                            lastActive: Date.now()
+                        }).catch(e => console.error("Status update error", e));
+                    }
+                }
+            }, 30000); // Update every 30s
+        }
+
+        function handleNewMessage(msg) {
+            // Check if ping and target is active session
+            if (msg.timestamp < APP_START_TIME) return; // Skip old messages
+            
+            const me = getActiveUser();
+            if (!me || me.isLocked) return;
+
+            const isForMe = msg.chatId.includes(me.id) && msg.senderId !== me.id;
+            
+            if (isForMe && msg.type === 'ping') {
+                showToast(`Ping! dari ${msg.senderName}`, "info");
+                if (Notification.permission === "granted") {
+                    new Notification(`ECP Messenger`, {
+                        body: `PING! ${msg.senderName} memanggil Anda.`,
+                        icon: 'https://placehold.co/100x100/4f46e5/ffffff?text=ECP'
+                    });
+                }
+            }
+        }
+
+        function getStatusText(user) {
+            if (!user.lastActive) return { text: "Offline", isOnline: false };
+            const diff = Date.now() - user.lastActive;
+            if (diff < 90000) return { text: "Online", isOnline: true }; // 1.5 mins grace period
+            
+            const min = Math.floor(diff / 60000);
+            if (min < 60) return { text: `Terakhir dilihat ${min} menit yang lalu`, isOnline: false };
+            const hr = Math.floor(min / 60);
+            if (hr < 24) return { text: `Terakhir dilihat ${hr} jam yang lalu`, isOnline: false };
+            return { text: `Terakhir dilihat ${new Date(user.lastActive).toLocaleDateString()}`, isOnline: false };
+        }
+
+        function showToast(msg, type="info") {
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700' : 
+                            type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' :
+                            'bg-indigo-50 border-indigo-200 text-indigo-700';
+            
+            toast.className = `${bgClass} px-5 py-3.5 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] flex items-center gap-3 fade-in border border-l-4 font-medium text-sm z-[100]`;
+            toast.innerHTML = `<span class="flex-1">${msg}</span>`;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function generateUniqueId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let newId = '';
+            while (true) {
+                newId = '';
+                for (let i = 0; i < 6; i++) {
+                    newId += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                if (!state.users.find(u => u.id === newId) && !state.groups.find(g => g.id === newId)) {
+                    return newId;
+                }
+            }
+        }
+
+        function getActiveUser() {
+            return state.sessions.find(s => s.id === state.activeSessionId);
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                const el = document.getElementById('messages-container');
+                if (el) el.scrollTop = el.scrollHeight;
+            }, 50);
+        }
+
+        function renderApp() {
+            if (state.loading) { renderLoading(); return; }
+            if (state.isAuthMode || state.sessions.length === 0) { renderAuth(); return; }
+
+            const user = getActiveUser();
+            const isLocked = user && user.isLocked;
+            const blurClass = isLocked ? 'blur-content' : '';
+
+            appContainer.innerHTML = `
+                <!-- Vertical Session Sidebar -->
+                <div class="w-[72px] glass-dark-nav flex flex-col items-center py-6 space-y-5 z-20 flex-shrink-0">
+                    <div class="text-white font-bold text-lg mb-2 tracking-widest bg-gradient-to-br from-indigo-400 to-purple-400 bg-clip-text text-transparent">ECP</div>
+                    <div id="session-list" class="flex flex-col space-y-4 w-full items-center"></div>
+                    <div class="w-8 h-px bg-slate-800 my-2"></div>
+                    <button id="add-session-btn" class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 shadow-sm flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all tooltip relative group" title="Tambah / Login Akun">
+                        ${Icons.Plus}
+                    </button>
+                </div>
+
+                <div class="flex-1 flex relative bg-white/40">
+                    <!-- Contacts Panel -->
+                    <div class="w-full md:w-80 lg:w-[350px] glass-sidebar flex flex-col z-10 flex-shrink-0 transition-all ${state.activeChatId ? 'hidden md:flex' : 'flex'}">
+                        ${renderContactsHeader(user)}
+                        <div class="flex-1 overflow-hidden flex flex-col ${blurClass}">
+                            ${renderSearchArea()}
+                            <div id="chat-list" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Area -->
+                    <div class="flex-1 flex flex-col relative ${!state.activeChatId ? 'hidden md:flex' : 'flex'}">
+                        <div class="flex-1 flex flex-col h-full ${blurClass}">
+                            ${state.activeChatId ? renderActiveChat(user) : renderEmptyChatState()}
+                        </div>
+                    </div>
+                    
+                    ${isLocked ? renderLockOverlay(user) : ''}
+                </div>
+            `;
+
+            if (!isLocked) {
+                populateSessionList();
+                populateChatList();
+                if(state.activeChatId) populateMessages();
+                attachWorkspaceEvents();
+            } else {
+                populateSessionList();
+                document.getElementById('unlock-form')?.addEventListener('submit', handleUnlock);
+                document.getElementById('btn-logout-locked')?.addEventListener('click', handleLogout);
+                document.querySelectorAll('.session-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        state.activeSessionId = e.currentTarget.dataset.id;
+                        renderApp();
+                    });
+                });
+            }
+        }
+
+        function renderLoading() {
+            appContainer.innerHTML = `
+                <div class="flex w-full h-full items-center justify-center bg-[#f8fafc]">
+                    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-600"></div>
+                </div>
+            `;
+        }
+
+        function renderAuth() {
+            const isCancelable = state.sessions.length > 0;
+            appContainer.innerHTML = `
+                <div class="flex w-full h-full items-center justify-center p-4">
+                    <div class="w-full max-w-sm glass rounded-3xl overflow-hidden shadow-2xl relative zoom-in p-10 text-center">
+                        ${isCancelable ? `<button id="auth-cancel-btn" class="absolute top-5 left-5 text-slate-400 hover:text-indigo-600 transition-colors">${Icons.ChevronLeft}</button>` : ''}
+                        
+                        <div class="mb-8">
+                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/30">
+                                <span class="text-white font-bold text-2xl tracking-wider">ECP</span>
+                            </div>
+                            <h2 class="text-xl font-bold text-slate-800 tracking-tight">
+                                ${state.authIsLogin ? 'Selamat Datang Kembali' : 'Bergabung dengan ECP'}
+                            </h2>
+                            <p class="text-sm text-slate-500 mt-2">
+                                ${state.authIsLogin ? 'Masukkan ID Unik 6 Digit Anda' : 'Buat identitas profesional Anda'}
+                            </p>
+                        </div>
+
+                        <form id="auth-form" class="space-y-4 text-left">
+                            ${state.authIsLogin ? `
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">ID Pengguna (6 Digit)</label>
+                                    <input type="text" id="auth-id" class="w-full px-4 py-3.5 rounded-xl glass-input uppercase placeholder:normal-case font-mono font-medium text-lg tracking-widest text-center" placeholder="A1B2C3" maxlength="6">
+                                </div>
+                            ` : `
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">Nama Lengkap</label>
+                                    <input type="text" id="auth-name" class="w-full px-4 py-3 rounded-xl glass-input font-medium" placeholder="Nama Anda">
+                                </div>
+                            `}
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1.5 ml-1 uppercase tracking-wider">Kata Sandi</label>
+                                <input type="password" id="auth-pass" class="w-full px-4 py-3 rounded-xl glass-input font-medium" placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3.5 rounded-xl hover:bg-indigo-700 transition-all mt-6 shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50">
+                                ${state.authIsLogin ? 'Masuk' : 'Daftar Sekarang'}
+                            </button>
+                        </form>
+
+                        <div class="mt-8 pt-6 border-t border-slate-200/50 text-sm">
+                            <button id="auth-toggle-btn" class="text-indigo-600 hover:text-indigo-800 font-semibold transition-colors">
+                                ${state.authIsLogin ? 'Belum punya akun? Buat Baru' : 'Sudah punya akun? Masuk'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+            document.getElementById('auth-toggle-btn').addEventListener('click', () => { state.authIsLogin = !state.authIsLogin; renderApp(); });
+            if(isCancelable) document.getElementById('auth-cancel-btn').addEventListener('click', () => { state.isAuthMode = false; renderApp(); });
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const passEl = document.getElementById('auth-pass');
+            const pass = passEl.value;
+
+            if (state.authIsLogin) {
+                const idEl = document.getElementById('auth-id');
+                const id = idEl.value.trim().toUpperCase();
+                
+                if(!id || !pass) return showToast("ID dan Password wajib diisi", "error");
+
+                const user = state.users.find(u => u.id === id);
+                if (!user) return showToast("ID tidak ditemukan.", "error");
+                if (user.password !== pass) return showToast("Password salah.", "error");
+                if (state.sessions.find(s => s.id === id)) return showToast("Akun sudah aktif.", "error");
+                
+                await saveSessionToProfile(id);
+                loginUserLocally(user);
+                
+            } else {
+                const nameEl = document.getElementById('auth-name');
+                const name = nameEl.value.trim();
+                
+                if(!name || !pass) return showToast("Nama dan Password wajib diisi", "error");
+
+                const newId = generateUniqueId();
+                const newUser = {
+                    id: newId,
+                    name: name,
+                    password: pass,
+                    avatar: `https://placehold.co/150x150/4f46e5/ffffff?text=${name.charAt(0).toUpperCase()}`,
+                    createdAt: Date.now(),
+                    lastActive: Date.now()
+                };
+
+                try {
+                    await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'users'), newUser);
+                    await saveSessionToProfile(newId);
+                    loginUserLocally(newUser);
+                    renderProfileCardModal(newUser, true); // Show ID card initially
+                } catch (err) {
+                    showToast("Gagal mendaftar.", "error");
+                }
+            }
+        }
+
+        async function saveSessionToProfile(userId) {
+            if (state.firebaseUser) {
+                const docRef = doc(db, 'artifacts', APP_ID, 'users', state.firebaseUser.uid, 'saved_sessions', userId);
+                await setDoc(docRef, { addedAt: Date.now() });
+            }
+        }
+
+        function loginUserLocally(user) {
+            state.sessions.push({ ...user, isLocked: false, autoLockMinutes: 0 });
+            state.activeSessionId = user.id;
+            state.isAuthMode = false;
+            
+            // Update online status immediately
+            if (user._docId) updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'users', user._docId), { lastActive: Date.now() });
+            
+            showToast(`Selamat datang, ${user.name}`, "success");
+            renderApp();
+            resetIdleTimer();
+        }
+
+        function renderContactsHeader(user) {
+            return `
+                <div class="px-5 py-4 border-b border-slate-200/50 flex items-center justify-between bg-white/50 backdrop-blur-md sticky top-0 z-10">
+                    <button id="btn-show-profile" class="flex items-center space-x-3 text-left hover:bg-slate-100/50 p-1.5 rounded-2xl transition-colors -ml-1.5" title="Lihat Kartu Profil">
+                        <div class="relative">
+                            <img src="${user.avatar}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-100" alt="Avatar">
+                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"></div>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-slate-800 leading-tight">${user.name}</h2>
+                            <p class="text-[10px] font-semibold text-indigo-600 font-mono mt-0.5 tracking-wide">ID: ${user.id}</p>
+                        </div>
+                    </button>
+                    <div class="flex space-x-1.5">
+                        <button id="btn-lock" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors" title="Kunci Profil">
+                            ${Icons.Lock}
+                        </button>
+                        <button id="btn-settings" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors" title="Pengaturan">
+                            ${Icons.Settings}
+                        </button>
+                        <button id="btn-new-group" class="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors hidden md:block" title="Grup Baru">
+                            ${Icons.Users}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSearchArea() {
+            return `
+                <div class="px-4 py-3 bg-white/30 backdrop-blur-md">
+                    <form id="search-form" class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+                            ${Icons.Search}
+                        </div>
+                        <input type="text" id="search-input" class="w-full pl-11 pr-4 py-3 rounded-xl glass-input text-sm placeholder-slate-400 uppercase placeholder:normal-case font-medium shadow-sm" placeholder="Cari ID unik untuk Chat...">
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderEmptyChatState() {
+            return `
+                <div class="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 text-center fade-in bg-gradient-to-br from-white/40 to-indigo-50/20">
+                    <div class="w-24 h-24 mb-6 bg-indigo-100 text-indigo-500 rounded-full flex items-center justify-center shadow-inner">
+                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-700 mb-2">ECP Messenger</h2>
+                    <p class="text-sm max-w-sm text-slate-500 leading-relaxed">Pilih percakapan dari daftar atau cari ID 6 digit untuk memulai obrolan baru.</p>
+                </div>
+            `;
+        }
+
+        function renderActiveChat(user) {
+            let chatTarget = null;
+            let isGroup = false;
+            let targetStatus = { text: "Offline", isOnline: false };
+
+            const group = state.groups.find(g => g.id === state.activeChatId);
+            if (group) {
+                isGroup = true;
+                chatTarget = group;
+                chatTarget.avatar = `https://placehold.co/150x150/8b5cf6/ffffff?text=${chatTarget.name.charAt(0).toUpperCase()}`;
+                targetStatus.text = `${group.members ? group.members.length : 0} Anggota`;
+            } else {
+                let targetId = state.activeChatId;
+                if (targetId.includes('_')) {
+                    const ids = targetId.split('_');
+                    targetId = ids[0] === user.id ? ids[1] : ids[0];
+                }
+                chatTarget = state.users.find(u => u.id === targetId);
+                if(!chatTarget) {
+                    chatTarget = { name: "Pengguna", id: targetId, avatar: "https://placehold.co/150x150/cbd5e1/ffffff?text=?" };
+                } else {
+                    targetStatus = getStatusText(chatTarget);
+                }
+            }
+
+            return `
+                <!-- Chat Header -->
+                <div class="px-5 py-3.5 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 flex items-center shadow-sm z-10 flex-shrink-0 sticky top-0">
+                    <button id="btn-back-chat" class="md:hidden mr-3 p-2 bg-slate-100 rounded-xl text-slate-600 hover:bg-slate-200">
+                        ${Icons.ChevronLeft}
+                    </button>
+                    <div class="relative mr-3.5">
+                        <img src="${chatTarget.avatar}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-100" alt="">
+                        ${!isGroup ? `<div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${targetStatus.isOnline ? 'bg-emerald-500' : 'bg-slate-300'}"></div>` : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-slate-800 leading-tight truncate">${chatTarget.name}</h3>
+                        <p class="text-[11px] text-slate-500 font-medium truncate">${isGroup ? 'Grup ID' : 'ID'}: ${chatTarget.id} • ${targetStatus.text}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-ping" class="p-2.5 text-indigo-500 hover:bg-indigo-50 rounded-xl transition-colors tooltip relative group" title="Kirim Ping Desktop">
+                            ${Icons.Zap}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-5 space-y-4 relative bg-gradient-to-b from-transparent to-slate-50/50 pb-20">
+                    <!-- Injected -->
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-4 bg-white/80 backdrop-blur-xl border-t border-slate-200/50 flex items-end gap-2 flex-shrink-0 absolute bottom-0 w-full">
+                    
+                    <!-- Attach Menu -->
+                    <div class="relative">
+                        <button id="btn-attach-menu" class="p-3 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 rounded-xl transition-colors flex-shrink-0">
+                            ${Icons.Paperclip}
+                        </button>
+                        <div id="attach-dropdown" class="absolute bottom-14 left-0 bg-white border border-slate-100 shadow-xl rounded-2xl p-2 flex flex-col gap-1 hide w-40 z-50 transform origin-bottom-left transition-all">
+                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="image">
+                                <span class="text-indigo-500">${Icons.Image}</span> Gambar
+                            </button>
+                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="video">
+                                <span class="text-rose-500">${Icons.Video}</span> Video
+                            </button>
+                            <button class="attach-opt flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 w-full text-left transition-colors" data-type="file">
+                                <span class="text-emerald-500">${Icons.File}</span> Dokumen
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input" class="hidden">
+
+                    <div class="flex-1 bg-slate-100/80 rounded-2xl flex items-center px-4 overflow-hidden focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100 focus-within:border-indigo-300 transition-all border border-transparent">
+                        <textarea id="chat-input" class="w-full max-h-32 py-3.5 outline-none resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-medium" placeholder="Ketik pesan..." rows="1"></textarea>
+                    </div>
+                    
+                    <button id="btn-send" class="p-3.5 rounded-xl flex-shrink-0 transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 hover:shadow-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+                        ${Icons.Send}
+                    </button>
+                </div>
+            `;
+        }
+
+        function populateSessionList() {
+            const container = document.getElementById('session-list');
+            if(!container) return;
+            container.innerHTML = state.sessions.map(session => `
+                <button class="session-btn relative rounded-2xl transition-all duration-300 ${state.activeSessionId === session.id ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-slate-900 shadow-[0_0_15px_rgba(99,102,241,0.5)] scale-110' : 'opacity-60 hover:opacity-100 hover:scale-105'}" data-id="${session.id}" title="${session.name}">
+                    <img src="${session.avatar}" alt="${session.name}" class="w-11 h-11 rounded-2xl object-cover" />
+                    ${session.isLocked ? `<div class="absolute -bottom-1 -right-1 bg-rose-500 text-white rounded-full p-0.5 border-2 border-slate-900 w-4 h-4 flex items-center justify-center"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>` : ''}
+                </button>
+            `).join('');
+        }
+
+        function populateChatList() {
+            const container = document.getElementById('chat-list');
+            if(!container) return;
+            
+            const me = getActiveUser();
+            const myChats = state.chats
+                .filter(c => c.participants && c.participants.includes(me.id))
+                .sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+
+            if (myChats.length === 0) {
+                container.innerHTML = `<div class="text-center p-6 text-xs font-medium text-slate-400 mt-10">Belum ada percakapan.</div>`;
+                return;
+            }
+
+            container.innerHTML = myChats.map(chat => {
+                const isGroup = state.groups.some(g => g.id === chat.id);
+                let title = "Unknown", avatar = "", targetStatus = false, isUnread = false; // Add unread logic if needed later
+
+                if (isGroup) {
+                    const g = state.groups.find(g => g.id === chat.id);
+                    if (g) { title = g.name; avatar = `https://placehold.co/100x100/8b5cf6/ffffff?text=${title.charAt(0).toUpperCase()}`; }
+                } else {
+                    const targetId = chat.participants.find(id => id !== me.id);
+                    const u = state.users.find(u => u.id === targetId);
+                    if (u) { 
+                        title = u.name; 
+                        avatar = u.avatar; 
+                        targetStatus = getStatusText(u).isOnline;
+                    }
+                }
+
+                const isActive = state.activeChatId === chat.id;
+                const time = chat.lastMessageTime ? new Date(chat.lastMessageTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+
+                return `
+                    <button class="chat-item-btn w-full flex items-center p-3 rounded-2xl transition-all ${isActive ? 'bg-indigo-50/80 shadow-sm border border-indigo-100/50' : 'hover:bg-slate-50 border border-transparent'}" data-id="${chat.id}">
+                        <div class="relative mr-3.5 flex-shrink-0">
+                            <img src="${avatar}" class="w-12 h-12 rounded-2xl object-cover shadow-sm border border-slate-100" />
+                            ${!isGroup ? `<div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${targetStatus ? 'bg-emerald-500' : 'bg-slate-300'}"></div>` : ''}
+                        </div>
+                        <div class="flex-1 text-left min-w-0">
+                            <div class="flex justify-between items-baseline mb-0.5">
+                                <h3 class="font-bold text-slate-800 truncate text-sm ${isActive ? 'text-indigo-900' : ''}">${title}</h3>
+                                <span class="text-[10px] font-semibold text-slate-400 ml-2 whitespace-nowrap">${time}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 truncate font-medium ${isActive ? 'text-indigo-700/70' : ''}">${chat.lastMessage || 'Mulai chat...'}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function populateMessages() {
+            const container = document.getElementById('messages-container');
+            if(!container) return;
+
+            const me = getActiveUser();
+            const chatMessages = state.messages
+                .filter(m => m.chatId === state.activeChatId)
+                .sort((a, b) => a.timestamp - b.timestamp);
+
+            const isGroup = state.groups.some(g => g.id === state.activeChatId);
+
+            container.innerHTML = chatMessages.map((msg, index) => {
+                const isMine = msg.senderId === me.id;
+                const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const isPing = msg.type === 'ping';
+                
+                // Group messages from same user visually
+                const prevMsg = index > 0 ? chatMessages[index - 1] : null;
+                const isFirstInGroup = !prevMsg || prevMsg.senderId !== msg.senderId;
+
+                let contentHtml = '';
+                if (isPing) {
+                    contentHtml = `<div class="font-bold text-center w-full flex items-center justify-center gap-2"><span class="text-lg">⚡</span> PING!</div>`;
+                } else if (msg.type === 'image' && msg.fileUrl) {
+                    contentHtml = `<img src="${msg.fileUrl}" alt="Attached" class="max-w-full rounded-xl mb-1 max-h-64 object-cover border border-white/20 shadow-sm cursor-pointer hover:opacity-90 transition-opacity" onclick="window.open(this.src)" />`;
+                } else if (msg.type === 'video' && msg.fileUrl) {
+                    contentHtml = `<video src="${msg.fileUrl}" controls class="max-w-full rounded-xl mb-1 max-h-64 border border-white/20 shadow-sm"></video>`;
+                } else if (msg.type === 'file' && msg.fileUrl) {
+                    contentHtml = `<a href="${msg.fileUrl}" download="Attachment" class="flex items-center gap-2 p-3 bg-white/20 rounded-xl hover:bg-white/30 transition-colors no-underline text-inherit"><span class="p-2 bg-white/40 rounded-lg">${Icons.File}</span> <span class="font-medium text-sm underline">Unduh File</span></a>`;
+                }
+                
+                if (msg.text && !isPing) {
+                    contentHtml += `<p class="text-[13px] break-words leading-relaxed font-medium mt-1">${msg.text.replace(/\n/g, '<br>')}</p>`;
+                }
+                
+                return `
+                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'} fade-in ${isFirstInGroup ? 'mt-3' : 'mt-1'}">
+                        <div class="max-w-[80%] rounded-2xl px-4 py-2.5 relative ${isMine ? 'glass-message-mine' : 'glass-message-other'} ${isPing ? 'message-ping' : ''}">
+                            ${isGroup && !isMine && isFirstInGroup ? `<p class="text-[10px] font-bold text-indigo-500 mb-1 tracking-wide">${msg.senderName}</p>` : ''}
+                            
+                            ${contentHtml}
+                            
+                            <div class="text-[9px] mt-1.5 flex justify-end items-center opacity-70 font-semibold tracking-wider">
+                                ${time}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            scrollToBottom();
+        }
+
+        function renderLockOverlay(user) {
+            return `
+                <div class="absolute inset-0 z-40 bg-slate-900/40 backdrop-blur-md flex items-center justify-center fade-in p-4">
+                    <div class="glass p-10 rounded-[2rem] shadow-2xl flex flex-col items-center w-full max-w-sm border border-white/20 text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+                        <img src="${user.avatar}" class="w-24 h-24 rounded-3xl mb-5 shadow-lg border-4 border-white object-cover">
+                        <h2 class="text-2xl font-bold text-slate-800">${user.name}</h2>
+                        <p class="text-sm font-semibold text-indigo-600 mb-8 flex items-center gap-1.5 justify-center bg-indigo-50 px-3 py-1 rounded-full mt-2">
+                            ${Icons.Lock} Ruang Terkunci
+                        </p>
+                        
+                        <form id="unlock-form" class="w-full">
+                            <input type="password" id="unlock-pass" class="w-full px-5 py-3.5 rounded-xl glass-input mb-4 text-center text-lg tracking-[0.3em] font-bold" placeholder="••••••••">
+                            <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 transition-colors font-bold tracking-wide">Buka Kunci</button>
+                        </form>
+
+                        <button id="btn-logout-locked" class="mt-6 text-xs text-slate-400 hover:text-rose-500 font-semibold transition-colors">Keluar dari Sesi Ini</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleUnlock(e) {
+            e.preventDefault();
+            const pass = document.getElementById('unlock-pass').value;
+            const user = getActiveUser();
+            
+            if (pass === user.password) {
+                user.isLocked = false;
+                renderApp();
+                resetIdleTimer();
+            } else {
+                showToast("Password tidak sesuai.", "error");
+            }
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(state.idleTimer);
+            const user = getActiveUser();
+            
+            if (user && user.autoLockMinutes > 0 && !user.isLocked) {
+                state.idleTimer = setTimeout(() => {
+                    user.isLocked = true;
+                    renderApp();
+                }, user.autoLockMinutes * 60 * 1000); 
+            }
+        }
+
+        function setupActivityListeners() {
+            ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
+                document.addEventListener(evt, () => {
+                    const user = getActiveUser();
+                    if(user && !user.isLocked) resetIdleTimer();
+                });
+            });
+        }
+
+        function attachWorkspaceEvents() {
+            // Session Switching
+            document.querySelectorAll('.session-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    state.activeSessionId = e.currentTarget.dataset.id;
+                    state.activeChatId = null; 
+                    renderApp();
+                    resetIdleTimer();
+                    const me = getActiveUser();
+                    if(me && me._docId) updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'users', me._docId), { lastActive: Date.now() });
+                });
+            });
+
+            // Add Session
+            const addSessionBtn = document.getElementById('add-session-btn');
+            if(addSessionBtn) addSessionBtn.addEventListener('click', () => {
+                state.isAuthMode = true;
+                renderApp();
+            });
+
+            // Manual Lock
+            const lockBtn = document.getElementById('btn-lock');
+            if(lockBtn) lockBtn.addEventListener('click', () => {
+                const user = getActiveUser();
+                user.isLocked = true;
+                renderApp();
+            });
+
+            // Modals & Triggers
+            document.getElementById('btn-settings')?.addEventListener('click', renderSettingsModal);
+            document.getElementById('btn-show-profile')?.addEventListener('click', () => renderProfileCardModal(getActiveUser()));
+            document.getElementById('btn-new-group')?.addEventListener('click', renderNewGroupModal);
+            
+            // Back button mobile
+            document.getElementById('btn-back-chat')?.addEventListener('click', () => {
+                state.activeChatId = null;
+                renderApp();
+            });
+
+            // Search Logic
+            const searchForm = document.getElementById('search-form');
+            if(searchForm) searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('search-input').value.trim().toUpperCase();
+                if(!input) return;
+                
+                const me = getActiveUser();
+                if(input === me.id) return showToast("Tidak bisa chat dengan diri sendiri.", "info");
+
+                const foundUser = state.users.find(u => u.id === input);
+                if (foundUser) {
+                    state.activeChatId = [me.id, foundUser.id].sort().join('_');
+                    renderApp();
+                    return;
+                }
+
+                const foundGroup = state.groups.find(g => g.id === input);
+                if (foundGroup) {
+                    state.activeChatId = foundGroup.id;
+                    renderApp();
+                    return;
+                }
+
+                showToast("ID tidak ditemukan.", "error");
+            });
+
+            // Chat Selection
+            document.querySelectorAll('.chat-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    state.activeChatId = e.currentTarget.dataset.id;
+                    renderApp();
+                });
+            });
+
+            // Attachment Logic
+            const attachBtn = document.getElementById('btn-attach-menu');
+            const attachDropdown = document.getElementById('attach-dropdown');
+            const fileInput = document.getElementById('file-input');
+            let currentFileType = 'image';
+
+            if(attachBtn && attachDropdown) {
+                attachBtn.addEventListener('click', () => attachDropdown.classList.toggle('hide'));
+                
+                // Hide if clicked outside
+                document.addEventListener('click', (e) => {
+                    if(!attachBtn.contains(e.target) && !attachDropdown.contains(e.target)) {
+                        attachDropdown.classList.add('hide');
+                    }
+                });
+
+                document.querySelectorAll('.attach-opt').forEach(opt => {
+                    opt.addEventListener('click', (e) => {
+                        currentFileType = e.currentTarget.dataset.type;
+                        if(currentFileType === 'image') fileInput.accept = 'image/*';
+                        else if(currentFileType === 'video') fileInput.accept = 'video/*';
+                        else fileInput.accept = '*/*';
+                        
+                        fileInput.click();
+                        attachDropdown.classList.add('hide');
+                    });
+                });
+            }
+
+            // Input Logic
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('btn-send');
+            const pingBtn = document.getElementById('btn-ping');
+
+            if (chatInput && sendBtn) {
+                const autoResize = () => {
+                    chatInput.style.height = 'auto';
+                    chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
+                    sendBtn.disabled = !chatInput.value.trim();
+                };
+                chatInput.addEventListener('input', autoResize);
+                
+                chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage('text');
+                    }
+                });
+
+                sendBtn.addEventListener('click', () => sendMessage('text'));
+                
+                if (pingBtn) {
+                    pingBtn.addEventListener('click', () => sendMessage('ping'));
+                }
+
+                if(fileInput) {
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        if (file.size > 800 * 1024) return showToast("Maksimal ukuran file 800KB untuk demo ini.", "error");
+
+                        const reader = new FileReader();
+                        reader.onloadend = () => sendMessage(currentFileType, reader.result, file.type);
+                        reader.readAsDataURL(file);
+                        fileInput.value = ''; // reset
+                    });
+                }
+            }
+        }
+
+        async function sendMessage(msgType, fileUrl = null, fileMime = null) {
+            const chatInput = document.getElementById('chat-input');
+            const text = chatInput ? chatInput.value.trim() : '';
+            
+            if (msgType === 'text' && !text) return;
+
+            const me = getActiveUser();
+            const chatId = state.activeChatId;
+            const isGroup = state.groups.some(g => g.id === chatId);
+            
+            let targetEntity = null;
+            let chatType = 'direct';
+            
+            if (isGroup) {
+                chatType = 'group';
+                targetEntity = state.groups.find(g => g.id === chatId);
+            } else {
+                let targetId = chatId;
+                if (chatId.includes('_')) {
+                    const ids = chatId.split('_');
+                    targetId = ids[0] === me.id ? ids[1] : ids[0];
+                }
+                targetEntity = state.users.find(u => u.id === targetId);
+            }
+
+            if (!targetEntity) return showToast("Gagal mengirim: Target tidak valid", "error");
+
+            let messageData = {
+                chatId: chatId,
+                senderId: me.id,
+                senderName: me.name,
+                type: msgType,
+                text: text,
+                fileUrl: fileUrl || null,
+                timestamp: Date.now()
+            };
+
+            if (msgType === 'ping') {
+                messageData.text = "PING!";
+                // Check if already pinged recently to prevent spam
+                const lastPing = state.messages.find(m => m.chatId === chatId && m.senderId === me.id && m.type === 'ping' && (Date.now() - m.timestamp < 5000));
+                if(lastPing) return showToast("Tunggu sebentar sebelum PING lagi", "info");
+            }
+
+            if (chatInput && msgType === 'text') {
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                document.getElementById('btn-send').disabled = true;
+            }
+
+            try {
+                await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'messages'), messageData);
+
+                // Update Chat Document for sidebar list
+                const existingChat = state.chats.find(c => c.id === chatId);
+                let participants = [];
+                if (chatType === 'direct') {
+                    participants = [me.id, targetEntity.id];
+                } else {
+                    participants = existingChat ? existingChat.participants : [me.id];
+                    if(!participants.includes(me.id)) participants.push(me.id);
+                }
+
+                let lastMsgText = text;
+                if(msgType === 'image') lastMsgText = '📷 Gambar';
+                if(msgType === 'video') lastMsgText = '🎥 Video';
+                if(msgType === 'file') lastMsgText = '📄 Dokumen';
+                if(msgType === 'ping') lastMsgText = '⚡ PING!';
+
+                const chatUpdateData = {
+                    id: chatId,
+                    type: chatType,
+                    participants: participants,
+                    lastMessage: lastMsgText,
+                    lastMessageTime: messageData.timestamp
+                };
+
+                if (existingChat && existingChat._docId) {
+                    await updateDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'chats', existingChat._docId), chatUpdateData);
+                } else {
+                    await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'chats'), chatUpdateData);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mengirim pesan", "error");
+            }
+        }
+
+        async function handleLogout() {
+            const id = state.activeSessionId;
+            
+            // Remove from saved sessions in firestore
+            if (state.firebaseUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', state.firebaseUser.uid, 'saved_sessions', id));
+                } catch(e) { console.error("Error removing saved session", e); }
+            }
+
+            state.sessions = state.sessions.filter(s => s.id !== id);
+            
+            if (state.sessions.length > 0) {
+                state.activeSessionId = state.sessions[0].id;
+                state.activeChatId = null;
+            } else {
+                state.activeSessionId = null;
+                state.activeChatId = null;
+                state.isAuthMode = true;
+            }
+            renderApp();
+            modalContainer.classList.add('hide');
+        }
+
+        function renderProfileCardModal(user, isNew = false) {
+            modalContainer.innerHTML = `
+                <div class="glass p-8 rounded-[2rem] text-center shadow-2xl relative border border-white/50 w-full max-w-sm zoom-in">
+                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                        ${Icons.X}
+                    </button>
+                    
+                    ${isNew ? '<span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full uppercase tracking-widest mb-4 inline-block">Akun Berhasil Dibuat</span>' : ''}
+                    
+                    <h3 class="text-xl font-bold text-slate-800 mb-6 font-serif">Kartu Profil ECP</h3>
+                    
+                    <div class="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-2xl shadow-inner border border-indigo-100/50 mb-6 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-2 bg-indigo-500"></div>
+                        <img src="${user.avatar}" class="w-24 h-24 rounded-2xl mx-auto mb-4 relative z-10 shadow-md border-4 border-white object-cover" />
+                        <h2 class="text-xl font-bold text-slate-800 relative z-10">${user.name}</h2>
+                        
+                        <div class="mt-4 pt-4 border-t border-indigo-100 relative z-10">
+                            <p class="text-[10px] text-indigo-500 font-bold uppercase tracking-widest mb-1">ID Unik ECP</p>
+                            <div class="text-3xl font-mono font-bold tracking-[0.2em] text-slate-800 bg-white py-2 rounded-xl border border-indigo-100 select-all cursor-pointer shadow-sm hover:border-indigo-300 transition-colors" title="Block untuk Copy">${user.id}</div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                        ID ini adalah identitas Anda di ECP. Bagikan kepada kolega untuk mulai berkomunikasi.
+                    </p>
+                </div>
+            `;
+            modalContainer.classList.remove('hide');
+            document.getElementById('close-modal-btn').addEventListener('click', () => modalContainer.classList.add('hide'));
+        }
+
+        function renderSettingsModal() {
+            const user = getActiveUser();
+            modalContainer.innerHTML = `
+                <div class="glass p-8 rounded-[2rem] w-full max-w-sm border border-white/50 shadow-2xl zoom-in relative">
+                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                        ${Icons.X}
+                    </button>
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">Pengaturan Profil</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Kunci Otomatis (Auto-Lock)</label>
+                        <select id="auto-lock-select" class="w-full px-4 py-3.5 rounded-xl glass-input text-sm font-medium">
+                            <option value="0" ${user.autoLockMinutes === 0 ? 'selected' : ''}>Jangan pernah (Manual)</option>
+                            <option value="1" ${user.autoLockMinutes === 1 ? 'selected' : ''}>Setelah 1 Menit</option>
+                            <option value="5" ${user.autoLockMinutes === 5 ? 'selected' : ''}>Setelah 5 Menit</option>
+                            <option value="15" ${user.autoLockMinutes === 15 ? 'selected' : ''}>Setelah 15 Menit</option>
+                        </select>
+                        <p class="text-[10px] text-slate-500 mt-2 font-medium leading-relaxed">Profil akan otomatis terkunci dan menyamarkan layar jika tidak ada aktivitas.</p>
+                    </div>
+
+                    <button id="save-settings-btn" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 font-bold transition-colors mb-3">Simpan Pengaturan</button>
+                    <button id="btn-logout-settings" class="w-full py-3.5 bg-rose-50 text-rose-600 rounded-xl font-bold hover:bg-rose-100 transition-colors">Keluar dari Akun (Logout)</button>
+                </div>
+            `;
+            modalContainer.classList.remove('hide');
+            
+            const closeModal = () => modalContainer.classList.add('hide');
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('btn-logout-settings').addEventListener('click', handleLogout);
+            
+            document.getElementById('save-settings-btn').addEventListener('click', () => {
+                const val = parseInt(document.getElementById('auto-lock-select').value);
+                user.autoLockMinutes = val;
+                resetIdleTimer();
+                closeModal();
+                showToast("Pengaturan berhasil disimpan", "success");
+            });
+        }
+
+        function renderNewGroupModal() {
+            modalContainer.innerHTML = `
+                <div class="glass w-full max-w-sm rounded-[2rem] p-8 shadow-2xl zoom-in relative border border-white/50">
+                    <button id="close-modal-btn" class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-white/50 rounded-full p-1 transition-colors">
+                        ${Icons.X}
+                    </button>
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">Buat Grup Baru</h3>
+                    <form id="group-form" class="space-y-5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Nama Grup</label>
+                            <input type="text" id="group-name" required class="w-full px-4 py-3.5 rounded-xl glass-input placeholder-slate-400 font-medium" placeholder="Contoh: Tim Proyek ECP">
+                        </div>
+                        <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100/50">
+                            <p class="text-[11px] text-indigo-700 font-medium leading-relaxed">Grup akan mendapat ID 6 digit otomatis. Bagikan ID tersebut ke rekan Anda agar mereka dapat mencari dan mengirim pesan ke grup ini.</p>
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 transition-colors">Buat Grup Sekarang</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            modalContainer.classList.remove('hide');
+
+            document.getElementById('close-modal-btn').addEventListener('click', () => modalContainer.classList.add('hide'));
+            
+            document.getElementById('group-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('group-name').value.trim();
+                if(!name) return;
+
+                const me = getActiveUser();
+                const newGroupId = generateUniqueId();
+                
+                const newGroup = {
+                    id: newGroupId,
+                    name: name,
+                    creator: me.id,
+                    members: [me.id],
+                    createdAt: Date.now()
+                };
+
+                try {
+                    await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'groups'), newGroup);
+                    modalContainer.classList.add('hide');
+                    state.activeChatId = newGroupId;
+                    showToast(`Grup dibuat! ID: ${newGroupId}`, "success");
+                    renderApp();
+                } catch (err) {
+                    showToast("Gagal membuat grup", "error");
+                }
+            });
+        }
+
+        // Start App
+        window.onload = init;
+    </script>
+</body>
+</html>
